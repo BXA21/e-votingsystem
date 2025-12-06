@@ -1,0 +1,135 @@
+@model List<Candidate>
+@{
+    ViewData["Title"] = "Manage Candidates";
+    Layout = "_AdminLayout";
+    var election = ViewBag.Election as Election;
+}
+
+<!-- Page Header -->
+<div class="page-header mb-4 animate-fade-in">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="page-title" style="color: #212529 !important;">
+                <i class="bi bi-people-fill"></i> Manage Candidates
+            </h1>
+            <p class="mb-0" style="color: #6c757d !important;">
+                Election: <strong style="color: #212529;">@election?.Title</strong>
+                <span class="badge bg-primary ms-2">@Model.Count Candidates</span>
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <a asp-action="CreateCandidate" asp-route-electionId="@election?.ElectionID" class="btn btn-primary">
+                <i class="bi bi-plus-circle-fill"></i> Add Candidate
+            </a>
+            <a asp-action="Elections" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row g-4">
+        @foreach (var candidate in Model)
+        {
+            var index = Model.IndexOf(candidate);
+            <div class="col-md-6 col-lg-4 animate-fade-in" style="animation-delay: @(index * 0.1)s;">
+                <div class="admin-card h-100" style="transition: all 0.3s ease;">
+                    <div class="admin-card-body">
+                        <div class="text-center mb-3">
+                            @if (!string.IsNullOrEmpty(candidate.PhotoPath))
+                            {
+                                <div class="position-relative d-inline-block">
+                                    <img src="@candidate.PhotoPath" alt="@candidate.FullName" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover; border: 4px solid #0d6efd; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+                                    <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-success" style="transform: translate(25%, 25%);">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 120px; height: 120px; background: linear-gradient(135deg, #6c757d, #5a6268); border: 4px solid #dee2e6; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                                    <i class="bi bi-person-fill text-white" style="font-size: 3.5rem;"></i>
+                                </div>
+                            }
+                        </div>
+                        
+                        <h5 class="text-center mb-2" style="color: #212529 !important; font-weight: 700; font-size: 1.25rem;">@candidate.FullName</h5>
+                        <p class="text-center mb-3" style="color: #6c757d !important;">
+                            <i class="bi bi-award me-1"></i><strong style="color: #495057;">Position:</strong> @candidate.Position
+                        </p>
+                        
+                        @if (!string.IsNullOrEmpty(candidate.Description))
+                        {
+                            <p class="small mb-3" style="color: #6c757d !important; line-height: 1.6;">@candidate.Description</p>
+                        }
+                        
+                        <div class="text-center mb-3">
+                            <span class="badge me-2" style="background: linear-gradient(135deg, #0dcaf0, #0aa2c0); color: white; padding: 0.5rem 0.75rem; font-size: 0.85rem;">
+                                <i class="bi bi-sort-numeric-down"></i> Display Order: @candidate.DisplayOrder
+                            </span>
+                            <span class="badge" style="background: linear-gradient(135deg, #0d6efd, #0b5ed7); color: white; padding: 0.5rem 0.75rem; font-size: 0.85rem;">
+                                <i class="bi bi-hand-thumbs-up-fill"></i> @candidate.VoteCount votes
+                            </span>
+                        </div>
+                    </div>
+                    <div class="admin-card-footer" style="background: #f8f9fa; border-top: 1px solid #dee2e6;">
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a asp-action="EditCandidate" asp-route-id="@candidate.CandidateID" class="btn btn-primary" style="flex: 1;">
+                                <i class="bi bi-pencil-fill"></i> Edit
+                            </a>
+                            <form asp-action="DeleteCandidate" asp-route-id="@candidate.CandidateID" asp-route-electionId="@election?.ElectionID" 
+                                  method="post" class="d-inline" style="flex: 1;" onsubmit="return confirm('Are you sure you want to delete this candidate? This action cannot be undone.');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="bi bi-trash-fill"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="admin-card animate-fade-in">
+        <div class="admin-card-body text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-person-plus" style="font-size: 5rem; color: #dee2e6;"></i>
+            </div>
+            <h4 style="color: #212529 !important; margin-bottom: 1rem;">No Candidates Yet</h4>
+            <p style="color: #6c757d !important; font-size: 1.1rem; margin-bottom: 2rem;">
+                Start building your election by adding the first candidate
+            </p>
+            <a asp-action="CreateCandidate" asp-route-electionId="@election?.ElectionID" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle-fill"></i> Add Your First Candidate
+            </a>
+        </div>
+    </div>
+}
+
+<style>
+.admin-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+}
+
+.admin-card .btn {
+    transition: all 0.3s ease;
+}
+
+.admin-card .btn:hover {
+    transform: scale(1.05);
+}
+
+.admin-card-footer {
+    padding: 1rem;
+}
+</style>
+
+
+
+

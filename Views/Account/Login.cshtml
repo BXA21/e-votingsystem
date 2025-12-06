@@ -1,0 +1,182 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Student Login";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <!-- Modern Login Card -->
+            <div class="card border-0 shadow-lg" style="border-radius: 1.5rem; overflow: hidden;">
+                <!-- Card Header with Gradient -->
+                <div class="card-header border-0 text-white text-center" style="background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%); padding: 2.5rem 2rem;">
+                    <div class="mb-3">
+                        <i class="bi bi-person-circle" style="font-size: 4rem; opacity: 0.9;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2">Welcome Back!</h3>
+                    <p class="mb-0 opacity-90">Sign in to access your voting dashboard</p>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body p-4">
+                    <form asp-action="Login" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 shadow-sm"></div>
+
+                        <!-- Login Identifier Input -->
+                        <div class="mb-4">
+                            <label asp-for="LoginIdentifier" class="form-label fw-bold">
+                                <i class="bi bi-person text-primary me-1"></i> Student Number or Email
+                            </label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-light border-end-0" style="border-radius: 0.75rem 0 0 0.75rem;">
+                                    <i class="bi bi-person-circle text-primary"></i>
+                                </span>
+                                <input asp-for="LoginIdentifier" 
+                                       class="form-control border-start-0 ps-0" 
+                                       placeholder="Enter your student number or email" 
+                                       autofocus 
+                                       style="border-radius: 0 0.75rem 0.75rem 0;" />
+                            </div>
+                            <span asp-validation-for="LoginIdentifier" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Password Input -->
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label fw-bold">
+                                <i class="bi bi-lock text-primary me-1"></i> Password
+                            </label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-light border-end-0" style="border-radius: 0.75rem 0 0 0.75rem;">
+                                    <i class="bi bi-lock-fill text-primary"></i>
+                                </span>
+                                <input asp-for="Password" 
+                                       class="form-control border-start-0 ps-0" 
+                                       placeholder="Enter your password" 
+                                       type="password"
+                                       id="passwordInput"
+                                       style="border-radius: 0 0.75rem 0.75rem 0;" />
+                                <button class="btn btn-outline-secondary" 
+                                        type="button" 
+                                        onclick="togglePassword()"
+                                        style="border-radius: 0 0.75rem 0.75rem 0; border-left: none;">
+                                    <i class="bi bi-eye" id="toggleIcon"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Remember Me Checkbox -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input asp-for="RememberMe" class="form-check-input" style="width: 1.25rem; height: 1.25rem;" />
+                                <label asp-for="RememberMe" class="form-check-label ms-2" style="margin-top: 2px;">
+                                    Keep me signed in
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2 mb-3">
+                            <button type="submit" class="btn btn-lg text-white fw-bold shadow" 
+                                    style="background: linear-gradient(135deg, #0d6efd, #0b5ed7); border-radius: 0.75rem; padding: 1rem;">
+                                <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+                            </button>
+                        </div>
+
+                        <!-- Additional Options -->
+                        <div class="text-center">
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check text-success"></i> Your data is secure and encrypted
+                            </small>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer bg-light border-0 text-center py-4" style="border-radius: 0 0 1.5rem 1.5rem;">
+                    <p class="mb-2 text-muted">
+                        <small>Don't have an account?</small>
+                    </p>
+                    <a asp-action="Register" class="btn btn-outline-primary btn-sm px-4" style="border-radius: 2rem; border-width: 2px; font-weight: 600;">
+                        <i class="bi bi-person-plus me-1"></i> Register Now
+                    </a>
+                </div>
+            </div>
+
+            <!-- Admin Login Link -->
+            <div class="text-center mt-4">
+                <a asp-controller="Admin" asp-action="Login" class="text-decoration-none">
+                    <i class="bi bi-shield-lock me-1"></i> 
+                    <span class="fw-bold">Administrator Access</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('passwordInput');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('bi-eye');
+                toggleIcon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('bi-eye-slash');
+                toggleIcon.classList.add('bi-eye');
+            }
+        }
+
+        // Add animation to login button
+        document.querySelector('form').addEventListener('submit', function() {
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Signing in...';
+            btn.disabled = true;
+        });
+
+        // Auto-focus on first input
+        document.addEventListener('DOMContentLoaded', function() {
+            const firstInput = document.querySelector('input[autofocus]');
+            if (firstInput) {
+                firstInput.focus();
+            }
+        });
+    </script>
+
+    <style>
+        .input-group-text {
+            border-color: #dee2e6;
+        }
+
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+
+        .input-group:focus-within .input-group-text {
+            border-color: #0d6efd;
+            background: rgba(13, 110, 253, 0.05);
+        }
+
+        .card {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+}

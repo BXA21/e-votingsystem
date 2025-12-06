@@ -1,0 +1,692 @@
+@model List<ElectionViewModel>
+@{
+    ViewData["Title"] = "Student Dashboard";
+    var studentName = Context.Session.GetString("StudentName") ?? "Student";
+}
+
+<div class="container-fluid py-4 student-dashboard-container animate-fade-in">
+    <!-- World-Class Page Header -->
+    <div class="page-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="dashboard-title mb-2">
+                    <i class="bi bi-speedometer2"></i> Student Dashboard
+                </h1>
+                <p class="dashboard-subtitle mb-0">
+                    Welcome back, <strong>@studentName</strong>! 👋 Make your voice heard today.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <button class="btn btn-primary" onclick="location.reload();">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Stats Cards with World-Class Design -->
+    <div class="row g-4 mb-4">
+        <!-- Total Elections Stat -->
+        <div class="col-lg-4 col-md-6">
+            <div class="stats-card-student border-primary animate-fade-in" style="animation-delay: 0s;">
+                <div class="stats-icon-wrapper">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+                <div class="stats-content">
+                    <h3 class="stats-number">@Model.Count</h3>
+                    <p class="stats-label">Available Elections</p>
+                    <div class="stats-footer">
+                        <span class="badge bg-primary-subtle text-primary">
+                            <i class="bi bi-graph-up"></i> Total Available
+                        </span>
+                    </div>
+                </div>
+                <div class="stats-decoration"></div>
+            </div>
+        </div>
+
+        <!-- Voted Count Stat -->
+        <div class="col-lg-4 col-md-6">
+            <div class="stats-card-student border-success animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="stats-icon-wrapper bg-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <div class="stats-content">
+                    <h3 class="stats-number">@Model.Count(e => e.HasVoted)</h3>
+                    <p class="stats-label">Completed Votes</p>
+                    <div class="stats-footer">
+                        <span class="badge bg-success-subtle text-success">
+                            <i class="bi bi-hand-thumbs-up-fill"></i> Participated
+                        </span>
+                    </div>
+                </div>
+                <div class="stats-decoration bg-success"></div>
+            </div>
+        </div>
+
+        <!-- Pending Count Stat -->
+        <div class="col-lg-4 col-md-6">
+            <div class="stats-card-student border-warning animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="stats-icon-wrapper bg-warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div class="stats-content">
+                    <h3 class="stats-number">@Model.Count(e => !e.HasVoted && e.IsActive)</h3>
+                    <p class="stats-label">Pending Elections</p>
+                    <div class="stats-footer">
+                        <span class="badge bg-warning-subtle text-warning">
+                            <i class="bi bi-alarm-fill pulse-icon"></i> Action Required
+                        </span>
+                    </div>
+                </div>
+                <div class="stats-decoration bg-warning"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions & Info Section -->
+    <div class="row g-4 mb-4">
+        <!-- Welcome Message Card -->
+        <div class="col-lg-8">
+            <div class="info-card animate-fade-in" style="animation-delay: 0.3s;">
+                <div class="info-card-header">
+                    <div class="d-flex align-items-center">
+                        <div class="user-avatar me-3">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-1">Hello, @studentName!</h4>
+                            <p class="mb-0">Ready to make your voice heard? Review active elections below.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="info-stat-item">
+                                <i class="bi bi-trophy-fill text-primary"></i>
+                                <div>
+                                    <strong>Participation Rate</strong>
+                                    <p class="mb-0">@(Model.Count > 0 ? Math.Round((double)Model.Count(e => e.HasVoted) / Model.Count * 100, 1) : 0)%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-stat-item">
+                                <i class="bi bi-calendar-check text-success"></i>
+                                <div>
+                                    <strong>Last Activity</strong>
+                                    <p class="mb-0">@DateTime.Now.ToString("MMM dd, yyyy")</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-stat-item">
+                                <i class="bi bi-shield-check text-info"></i>
+                                <div>
+                                    <strong>Status</strong>
+                                    <p class="mb-0">Active Member</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Card -->
+        <div class="col-lg-4">
+            <div class="quick-actions-card animate-fade-in" style="animation-delay: 0.4s;">
+                <div class="quick-actions-header">
+                    <h5><i class="bi bi-lightning-charge-fill"></i> Quick Actions</h5>
+                </div>
+                <div class="quick-actions-body">
+                    <a asp-controller="Student" asp-action="Profile" class="quick-action-btn">
+                        <div class="quick-action-icon bg-primary">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <span>My Profile</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                    <a asp-controller="Student" asp-action="ParticipationHistory" class="quick-action-btn">
+                        <div class="quick-action-icon bg-success">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <span>Voting History</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                    <button class="quick-action-btn" onclick="location.reload()">
+                        <div class="quick-action-icon bg-info">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </div>
+                        <span>Refresh Page</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 1rem;">
+            <i class="bi bi-check-circle-fill me-2"></i> 
+            <strong>Success!</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 1rem;">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> 
+            <strong>Error!</strong> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Elections Section with Modern Tabs -->
+    <div class="card border-0 shadow-lg" style="border-radius: 1.5rem;">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">
+                    <i class="bi bi-calendar-event text-primary"></i> Elections
+                </h3>
+                <span class="badge bg-primary" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                    @Model.Count Available
+                </span>
+            </div>
+
+            @if (Model == null || !Model.Any())
+            {
+                <!-- Empty State -->
+                <div class="text-center py-5">
+                    <div class="mb-4" style="opacity: 0.3;">
+                        <i class="bi bi-inbox" style="font-size: 6rem; color: var(--primary-color);"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">No Active Elections</h4>
+                    <p class="text-muted mb-4">
+                        There are currently no elections available. Check back later for new voting opportunities!
+                    </p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
+                        <i class="bi bi-house-door"></i> Back to Home
+                    </a>
+                </div>
+            }
+            else
+            {
+                <!-- Elections Grid -->
+                <div class="row g-4">
+                    @foreach (var election in Model.OrderByDescending(e => !e.HasVoted && e.IsActive))
+                    {
+                        var isActive = election.IsActive && 
+                                      election.StartDateTime <= DateTime.Now && 
+                                      election.EndDateTime >= DateTime.Now;
+                        var hasVoted = election.HasVoted;
+                        var timeRemaining = isActive ? election.EndDateTime - DateTime.Now : TimeSpan.Zero;
+                        var totalDuration = election.EndDateTime - election.StartDateTime;
+                        var elapsed = DateTime.Now - election.StartDateTime;
+                        var progressPercent = isActive ? Math.Max(0, Math.Min(100, (int)((elapsed.TotalSeconds / totalDuration.TotalSeconds) * 100))) : 0;
+                        
+                        <div class="col-lg-6 col-xl-4">
+                            <div class="card border-0 h-100 position-relative" 
+                                 style="border-radius: 1.25rem; transition: all 0.3s ease; @(hasVoted ? "opacity: 0.9;" : "")"
+                                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 40px rgba(0,0,0,0.15)'"
+                                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)'">
+                                
+                                <!-- Status Ribbon -->
+                                <div class="position-absolute top-0 end-0 m-3" style="z-index: 10;">
+                                    @if (hasVoted)
+                                    {
+                                        <span class="badge bg-success px-3 py-2" style="border-radius: 2rem; font-size: 0.9rem;">
+                                            <i class="bi bi-check-circle-fill"></i> Voted
+                                        </span>
+                                    }
+                                    else if (isActive)
+                                    {
+                                        <span class="badge px-3 py-2" style="background: linear-gradient(135deg, #10B981, #059669); border-radius: 2rem; font-size: 0.9rem; animation: pulse 2s infinite;">
+                                            <i class="bi bi-circle-fill"></i> Active Now
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary px-3 py-2" style="border-radius: 2rem; font-size: 0.9rem;">
+                                            <i class="bi bi-clock"></i> Inactive
+                                        </span>
+                                    }
+                                </div>
+
+                                <!-- Card Header with Gradient -->
+                                <div class="card-header border-0" style="background: linear-gradient(135deg, @(hasVoted ? "#28a745" : isActive ? "#0d6efd" : "#6c757d") 0%, @(hasVoted ? "#218838" : isActive ? "#0b5ed7" : "#5a6268") 100%); border-radius: 1.25rem 1.25rem 0 0; padding: 1.5rem;">
+                                    <h5 class="fw-bold text-white mb-2" style="padding-right: 90px;">
+                                        <i class="bi bi-trophy-fill"></i> @election.Title
+                                    </h5>
+                                    <p class="text-white mb-0" style="opacity: 0.9; font-size: 0.95rem;">
+                                        @(election.Description.Length > 80 ? election.Description.Substring(0, 80) + "..." : election.Description)
+                                    </p>
+                                </div>
+
+                                <div class="card-body p-4">
+                                    <!-- Time Information Grid -->
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-6">
+                                            <div class="bg-light rounded-3 p-3">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <i class="bi bi-calendar-check text-success me-2"></i>
+                                                    <small class="text-muted fw-bold">START DATE</small>
+                                                </div>
+                                                <div class="fw-bold text-dark">@election.StartDateTime.ToString("MMM dd, yyyy")</div>
+                                                <small class="text-muted">@election.StartDateTime.ToString("hh:mm tt")</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="bg-light rounded-3 p-3">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <i class="bi bi-calendar-x text-danger me-2"></i>
+                                                    <small class="text-muted fw-bold">END DATE</small>
+                                                </div>
+                                                <div class="fw-bold text-dark">@election.EndDateTime.ToString("MMM dd, yyyy")</div>
+                                                <small class="text-muted">@election.EndDateTime.ToString("hh:mm tt")</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Time Remaining Indicator -->
+                                    @if (isActive && !hasVoted)
+                                    {
+                                        <div class="mb-4">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <small class="text-muted fw-bold">
+                                                    <i class="bi bi-hourglass-split"></i> TIME REMAINING
+                                                </small>
+                                                <span class="badge bg-warning text-dark px-3 py-2" style="border-radius: 2rem;">
+                                                    @if (timeRemaining.Days > 0)
+                                                    {
+                                                        <span><i class="bi bi-alarm"></i> @timeRemaining.Days day(s) @timeRemaining.Hours hr(s)</span>
+                                                    }
+                                                    else if (timeRemaining.Hours > 0)
+                                                    {
+                                                        <span><i class="bi bi-alarm"></i> @timeRemaining.Hours hr(s) @timeRemaining.Minutes min(s)</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span><i class="bi bi-alarm-fill"></i> @timeRemaining.Minutes min(s) left!</span>
+                                                    }
+                                                </span>
+                                            </div>
+                                            <div class="progress" style="height: 10px; border-radius: 1rem; background: #e9ecef;">
+                                                <div class="progress-bar" role="progressbar" 
+                                                     style="width: @progressPercent%; background: linear-gradient(90deg, #ffc107, #ff9800); border-radius: 1rem;"
+                                                     aria-valuenow="@progressPercent" aria-valuemin="0" aria-valuemax="100">
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between mt-1">
+                                                <small class="text-muted">Started</small>
+                                                <small class="text-muted">Closing Soon</small>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <!-- Action Button -->
+                                    @if (hasVoted)
+                                    {
+                                        <button class="btn btn-outline-success w-100 btn-lg" disabled style="border-radius: 0.75rem; border-width: 2px;">
+                                            <i class="bi bi-check-circle-fill"></i> You Have Already Voted
+                                        </button>
+                                    }
+                                    else if (isActive)
+                                    {
+                                        <a asp-controller="Student" asp-action="Vote" asp-route-id="@election.ElectionID" 
+                                           class="btn btn-primary w-100 btn-lg position-relative overflow-hidden"
+                                           style="border-radius: 0.75rem; background: linear-gradient(135deg, #0d6efd, #0b5ed7);">
+                                            <span class="position-relative" style="z-index: 1;">
+                                                <i class="bi bi-hand-index-thumb"></i> Vote Now
+                                            </span>
+                                            <span class="position-absolute top-0 start-0 w-100 h-100" 
+                                                  style="background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); 
+                                                         animation: shimmer 2s infinite;">
+                                            </span>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-outline-secondary w-100 btn-lg" disabled style="border-radius: 0.75rem; border-width: 2px;">
+                                            <i class="bi bi-lock-fill"></i> Election Not Active
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- World-Class Custom Styling -->
+<style>
+    /* Animations */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    @@keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    .pulse-icon {
+        animation: pulse 2s infinite;
+    }
+
+    /* Dashboard Container */
+    .student-dashboard-container {
+        background: #f8f9fa;
+        min-height: 100vh;
+        padding-bottom: 3rem;
+    }
+
+    /* Page Header */
+    .page-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .dashboard-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #212529;
+        margin: 0;
+    }
+
+    .dashboard-subtitle {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+
+    /* Stats Cards */
+    .stats-card-student {
+        position: relative;
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        overflow: hidden;
+        border-left: 4px solid;
+        height: 100%;
+    }
+
+    .stats-card-student:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .stats-card-student .stats-decoration {
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        opacity: 0.05;
+        background: currentColor;
+    }
+
+    .stats-card-student.border-primary .stats-decoration { background: #0d6efd; }
+    .stats-card-student.border-success .stats-decoration { background: #28a745; }
+    .stats-card-student.border-warning .stats-decoration { background: #ffc107; }
+
+    .stats-icon-wrapper {
+        width: 70px;
+        height: 70px;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stats-icon-wrapper.bg-success {
+        background: linear-gradient(135deg, #28a745, #218838);
+    }
+
+    .stats-icon-wrapper.bg-warning {
+        background: linear-gradient(135deg, #ffc107, #e0a800);
+    }
+
+    .stats-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #212529;
+        margin: 0.5rem 0;
+    }
+
+    .stats-label {
+        color: #6c757d;
+        margin-bottom: 1rem;
+        font-weight: 500;
+    }
+
+    .stats-footer {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Info Card */
+    .info-card {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+        color: white;
+    }
+
+    .info-card-header {
+        padding: 1.5rem 1.5rem 1rem 1.5rem;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .info-card-header h4 {
+        color: white;
+        font-weight: 700;
+    }
+
+    .info-card-header p {
+        color: rgba(255,255,255,0.9);
+        font-size: 0.95rem;
+    }
+
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: white;
+    }
+
+    .info-card-body {
+        padding: 1.5rem;
+    }
+
+    .info-stat-item {
+        background: rgba(255,255,255,0.1);
+        padding: 1rem;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .info-stat-item i {
+        font-size: 1.75rem;
+        filter: brightness(1.5);
+    }
+
+    .info-stat-item strong {
+        display: block;
+        font-size: 0.85rem;
+        color: rgba(255,255,255,0.8);
+        margin-bottom: 0.25rem;
+    }
+
+    .info-stat-item p {
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    /* Quick Actions Card */
+    .quick-actions-card {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        height: 100%;
+    }
+
+    .quick-actions-header {
+        padding: 1.5rem 1.5rem 1rem 1.5rem;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .quick-actions-header h5 {
+        margin: 0;
+        color: #212529;
+        font-weight: 700;
+    }
+
+    .quick-actions-body {
+        padding: 1rem 1.5rem 1.5rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .quick-action-btn {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border: 2px solid transparent;
+        border-radius: 0.75rem;
+        text-decoration: none;
+        color: #212529;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        width: 100%;
+    }
+
+    .quick-action-btn:hover {
+        background: white;
+        border-color: #0d6efd;
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+        color: #0d6efd;
+    }
+
+    .quick-action-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .quick-action-btn span {
+        flex: 1;
+        font-weight: 600;
+    }
+
+    .quick-action-btn > i:last-child {
+        color: #6c757d;
+        transition: all 0.3s ease;
+    }
+
+    .quick-action-btn:hover > i:last-child {
+        color: #0d6efd;
+        transform: translateX(3px);
+    }
+
+    /* Election Cards Enhancement */
+    .card {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-lg {
+        padding: 0.875rem 1.5rem;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .badge {
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .backdrop-blur {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .dashboard-title {
+            font-size: 1.5rem;
+        }
+
+        .stats-number {
+            font-size: 2rem;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            font-size: 2rem;
+        }
+
+        .info-card-header h4 {
+            font-size: 1.25rem;
+        }
+    }
+</style>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Smart Voting System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-brand">
+                <a asp-controller="Admin" asp-action="Dashboard">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Admin Panel</span>
+                </a>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-heading">Main Navigation</div>
+
+            <div class="list-group">
+                <a asp-controller="Admin" asp-action="Dashboard" 
+                   class="list-group-item list-group-item-action">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Elections" 
+                   class="list-group-item list-group-item-action">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>Manage Elections</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Students" 
+                   class="list-group-item list-group-item-action">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Student Management</span>
+                </a>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-heading">Analytics</div>
+
+            <div class="list-group">
+                <a asp-controller="Admin" asp-action="AuditLogs" 
+                   class="list-group-item list-group-item-action">
+                    <i class="bi bi-journal-text"></i>
+                    <span>Audit Logs</span>
+                </a>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-heading">Settings</div>
+
+            <div class="list-group">
+                <a asp-controller="Admin" asp-action="ChangePassword" 
+                   class="list-group-item list-group-item-action">
+                    <i class="bi bi-key-fill"></i>
+                    <span>Change Password</span>
+                </a>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="list-group">
+                <a asp-controller="Admin" asp-action="Logout" 
+                   class="list-group-item list-group-item-action text-danger">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <div class="sidebar-user-info">
+                    <div class="user-avatar-small">
+                        @{
+                            var adminName = Context.Session.GetString("AdminFullName") ?? "Admin";
+                            var initials = string.Join("", adminName.Split(' ').Select(n => n[0]));
+                        }
+                        @initials
+                    </div>
+                    <div class="user-details-small">
+                        <strong>@adminName</strong>
+                        <small>System Administrator</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleSidebar()">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Main Content -->
+        <main class="admin-content">
+            <!-- Top Bar -->
+            <div class="admin-topbar">
+                <div class="topbar-left">
+                    <button class="sidebar-toggle d-lg-none" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="breadcrumb-container">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item"><a asp-action="Dashboard">Home</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="admin-user-info">
+                        <div class="user-avatar">
+                            @initials
+                        </div>
+                        <div class="admin-user-details">
+                            <strong>@adminName</strong>
+                            <small>Administrator</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="admin-page-content">
+                @RenderBody()
+            </div>
+
+            <!-- Footer -->
+            <footer class="admin-footer">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p class="mb-0 text-muted">
+                            &copy; @DateTime.Now.Year Smart Voting System. All rights reserved.
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <small class="text-muted">
+                            Version 1.0.0 | Built with <i class="bi bi-heart-fill text-danger"></i>
+                        </small>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('adminSidebar');
+            const toggle = document.getElementById('mobileMenuToggle');
+            const isClickInside = sidebar.contains(event.target) || toggle.contains(event.target);
+            
+            if (!isClickInside && window.innerWidth <= 992) {
+                sidebar.classList.remove('show');
+                document.getElementById('sidebarOverlay').classList.remove('show');
+            }
+        });
+
+        // Active menu item highlight
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const menuItems = document.querySelectorAll('.list-group-item');
+            
+            menuItems.forEach(item => {
+                if (item.getAttribute('href') === currentPath) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Animate counting numbers
+            const counters = document.querySelectorAll('.animate-count');
+            counters.forEach(counter => {
+                const target = parseInt(counter.innerText);
+                let current = 0;
+                const increment = target / 50;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.innerText = target;
+                        clearInterval(timer);
+                    } else {
+                        counter.innerText = Math.floor(current);
+                    }
+                }, 20);
+            });
+        });
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,168 @@
+@model VoteViewModel
+@{
+    ViewData["Title"] = "Cast Your Vote";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-vote-fill"></i> @Model.Election.Title</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Important:</strong> You can vote only once in this election. 
+                        Please review your choice carefully before submitting.
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Election.Description))
+                    {
+                        <p class="lead mb-4">@Model.Election.Description</p>
+                    }
+
+                    <form asp-action="Vote" method="post" id="voteForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="electionId" value="@Model.Election.ElectionID" />
+                        
+                        <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+                        <h5 class="fw-bold mb-3">Select Your Candidate:</h5>
+
+                        <div class="row g-3">
+                            @foreach (var candidate in Model.Candidates)
+                            {
+                                <div class="col-12">
+                                    <div class="card candidate-card h-100 border-2" onclick="selectCandidate(@candidate.CandidateID)">
+                                        <div class="card-body">
+                                            <div class="row align-items-center">
+                                                <div class="col-auto">
+                                                    <input type="radio" 
+                                                           name="selectedCandidateId" 
+                                                           id="candidate_@candidate.CandidateID" 
+                                                           value="@candidate.CandidateID" 
+                                                           class="form-check-input candidate-radio" 
+                                                           required />
+                                                </div>
+                                                <div class="col-auto">
+                                                    @if (!string.IsNullOrEmpty(candidate.PhotoPath))
+                                                    {
+                                                        <img src="@candidate.PhotoPath" alt="@candidate.FullName" class="candidate-photo rounded-circle" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="candidate-photo-placeholder rounded-circle bg-secondary d-flex align-items-center justify-content-center">
+                                                            <i class="bi bi-person-fill text-white" style="font-size: 2rem;"></i>
+                                                        </div>
+                                                    }
+                                                </div>
+                                                <div class="col">
+                                                    <h5 class="card-title mb-1 fw-bold">@candidate.FullName</h5>
+                                                    <p class="card-text text-muted mb-2">
+                                                        <strong>Position:</strong> @candidate.Position
+                                                    </p>
+                                                    @if (!string.IsNullOrEmpty(candidate.Description))
+                                                    {
+                                                        <p class="card-text small">@candidate.Description</p>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Dashboard
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg" id="submitBtn" disabled>
+                                <i class="bi bi-check-circle"></i> Submit Vote
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .candidate-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .candidate-card:hover {
+            border-color: #0d6efd !important;
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+        
+        .candidate-card.selected {
+            border-color: #198754 !important;
+            background-color: #f0f8ff;
+        }
+        
+        .candidate-photo, .candidate-photo-placeholder {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+        }
+        
+        .candidate-radio {
+            width: 1.5rem;
+            height: 1.5rem;
+            cursor: pointer;
+        }
+    </style>
+
+    <script>
+        function selectCandidate(id) {
+            // Check the radio button
+            document.getElementById('candidate_' + id).checked = true;
+            
+            // Update card styles
+            document.querySelectorAll('.candidate-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // Enable submit button
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        // Enable submit button when radio is checked
+        document.querySelectorAll('.candidate-radio').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.getElementById('submitBtn').disabled = false;
+                
+                // Update card styles
+                document.querySelectorAll('.candidate-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                this.closest('.candidate-card').classList.add('selected');
+            });
+        });
+
+        // Confirmation before submit
+        document.getElementById('voteForm').addEventListener('submit', function(e) {
+            const selectedCandidate = document.querySelector('input[name="selectedCandidateId"]:checked');
+            const candidateName = selectedCandidate.closest('.card-body').querySelector('.card-title').textContent;
+            
+            if (!confirm(`Are you sure you want to vote for ${candidateName}? This action cannot be undone.`)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+}
+
+
+
+
+

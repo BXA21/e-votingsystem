@@ -1,0 +1,80 @@
+@model CandidateViewModel
+@{
+    ViewData["Title"] = "Edit Candidate";
+    Layout = "_AdminLayout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Edit Candidate</h4>
+                <small>For election: @Model.ElectionTitle</small>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="EditCandidate" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="CandidateID" />
+                    <input type="hidden" asp-for="ElectionID" />
+                    <input type="hidden" asp-for="ExistingPhotoPath" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Position" class="form-label"></label>
+                        <input asp-for="Position" class="form-control" />
+                        <span asp-validation-for="Position" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhotoFile" class="form-label"></label>
+                        @if (!string.IsNullOrEmpty(Model.ExistingPhotoPath))
+                        {
+                            <div class="mb-2">
+                                <img src="@Model.ExistingPhotoPath" alt="Current photo" class="rounded" style="max-width: 150px; max-height: 150px;" />
+                                <p class="small text-muted mb-0">Current photo (upload new to replace)</p>
+                            </div>
+                        }
+                        <input asp-for="PhotoFile" class="form-control" type="file" accept="image/*" />
+                        <span asp-validation-for="PhotoFile" class="text-danger small"></span>
+                        <small class="form-text text-muted">Leave empty to keep existing photo</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="DisplayOrder" class="form-label"></label>
+                        <input asp-for="DisplayOrder" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Candidates" asp-route-electionId="@Model.ElectionID" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-save"></i> Update Candidate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+
+
+

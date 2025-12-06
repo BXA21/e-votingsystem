@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Thank You";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 text-center">
+            <i class="bi bi-hand-thumbs-up-fill text-success" style="font-size: 6rem;"></i>
+            
+            <h1 class="display-4 fw-bold mt-4">Thank You for Voting!</h1>
+            
+            <p class="lead text-muted my-4">
+                Your participation in digital elections helps shape our community's future.
+            </p>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">What Happens Next?</h5>
+                    <ul class="list-unstyled text-start">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i> 
+                            Your vote has been securely recorded
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i> 
+                            Results will be announced after the election closes
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i> 
+                            Your vote remains private and anonymous
+                        </li>
+                        <li>
+                            <i class="bi bi-check-circle text-success"></i> 
+                            You can check for other active elections anytime
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                <a asp-action="Dashboard" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-speedometer2"></i> Back to Dashboard
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="bi bi-house"></i> Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

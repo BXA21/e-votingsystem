@@ -1,0 +1,808 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<!-- Page Header -->
+<div class="page-header mb-4">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="page-title">
+                <i class="bi bi-speedometer2"></i> Dashboard Overview
+            </h1>
+            <p class="text-muted mb-0">Welcome back! Here's what's happening with your elections.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <button class="btn btn-primary" onclick="location.reload();">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+            <a asp-action="Elections" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> New Election
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm animate-slide-down" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Statistics Cards Grid -->
+<div class="row g-4 mb-4">
+    <!-- Total Elections -->
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card border-primary animate-fade-in">
+            <div class="card-icon">
+                <i class="bi bi-calendar-event"></i>
+            </div>
+            <div class="card-content">
+                <h3 class="animate-count">@Model.TotalElections</h3>
+                <p>Total Elections</p>
+                <div class="card-footer-stat">
+                    <span class="badge bg-primary-subtle text-primary">
+                        <i class="bi bi-graph-up"></i> All Time
+                    </span>
+                </div>
+            </div>
+            <div class="card-decoration"></div>
+        </div>
+    </div>
+
+    <!-- Active Elections -->
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card border-success animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="card-icon">
+                <i class="bi bi-activity"></i>
+            </div>
+            <div class="card-content">
+                <h3 class="animate-count">@Model.ActiveElections</h3>
+                <p>Active Elections</p>
+                <div class="card-footer-stat">
+                    <span class="badge bg-success-subtle text-success">
+                        <i class="bi bi-circle-fill pulse-dot"></i> Live Now
+                    </span>
+                </div>
+            </div>
+            <div class="card-decoration"></div>
+        </div>
+    </div>
+
+    <!-- Registered Students -->
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card border-info animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="card-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="card-content">
+                <h3 class="animate-count">@Model.TotalStudents</h3>
+                <p>Registered Students</p>
+                <div class="card-footer-stat">
+                    <span class="badge bg-info-subtle text-info">
+                        <i class="bi bi-person-check"></i> Verified
+                    </span>
+                </div>
+            </div>
+            <div class="card-decoration"></div>
+        </div>
+    </div>
+
+    <!-- Total Votes Cast -->
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card border-warning animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="card-icon">
+                <i class="bi bi-box-arrow-in-down"></i>
+            </div>
+            <div class="card-content">
+                <h3 class="animate-count">@Model.TotalVotesOverall</h3>
+                <p>Total Votes Cast</p>
+                <div class="card-footer-stat">
+                    <span class="badge bg-warning-subtle text-warning">
+                        <i class="bi bi-clock-history"></i> All Time
+                    </span>
+                </div>
+            </div>
+            <div class="card-decoration"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions & Recent Activity -->
+<div class="row g-4 mb-4">
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="admin-card animate-fade-in" style="animation-delay: 0.4s;">
+            <div class="admin-card-header">
+                <h4><i class="bi bi-lightning-charge-fill"></i> Quick Actions</h4>
+            </div>
+            <div class="admin-card-body">
+                <div class="quick-action-grid">
+                    <a asp-action="Elections" class="quick-action-item">
+                        <div class="quick-action-icon bg-primary">
+                            <i class="bi bi-calendar-plus"></i>
+                        </div>
+                        <span>Create Election</span>
+                    </a>
+                    <a asp-action="Elections" class="quick-action-item">
+                        <div class="quick-action-icon bg-success">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <span>Manage Candidates</span>
+                    </a>
+                    <a asp-action="Elections" class="quick-action-item">
+                        <div class="quick-action-icon bg-info">
+                            <i class="bi bi-bar-chart-line"></i>
+                        </div>
+                        <span>View Results</span>
+                    </a>
+                    <a asp-action="ChangePassword" class="quick-action-item">
+                        <div class="quick-action-icon bg-warning">
+                            <i class="bi bi-key-fill"></i>
+                        </div>
+                        <span>Change Password</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="col-lg-8">
+        <div class="admin-card animate-fade-in" style="animation-delay: 0.5s;">
+            <div class="admin-card-header">
+                <h4><i class="bi bi-info-circle-fill"></i> System Status</h4>
+            </div>
+            <div class="admin-card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="status-item">
+                            <div class="status-icon bg-success">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </div>
+                            <div class="status-content">
+                                <h6>System Health</h6>
+                                <p class="text-success mb-0">All Systems Operational</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="status-item">
+                            <div class="status-icon bg-primary">
+                                <i class="bi bi-database-fill"></i>
+                            </div>
+                            <div class="status-content">
+                                <h6>Database</h6>
+                                <p class="text-primary mb-0">Connected & Synced</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="status-item">
+                            <div class="status-icon bg-info">
+                                <i class="bi bi-server"></i>
+                            </div>
+                            <div class="status-content">
+                                <h6>Server Status</h6>
+                                <p class="text-info mb-0">Running Smoothly</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="status-item">
+                            <div class="status-icon bg-success">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <div class="status-content">
+                                <h6>Security</h6>
+                                <p class="text-success mb-0">Secure & Protected</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Device Usage Chart -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="admin-card animate-fade-in" style="animation-delay: 0.5s;">
+            <div class="admin-card-header">
+                <h4><i class="bi bi-device-hdd"></i> Device Usage Analytics</h4>
+            </div>
+            <div class="admin-card-body">
+                @if (Model.DesktopVotes > 0 || Model.MobileVotes > 0)
+                {
+                    <canvas id="deviceUsageChart" style="max-height: 250px;"></canvas>
+                    <div class="mt-3">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center p-2 bg-light rounded">
+                                    <div class="me-2" style="width: 20px; height: 20px; background: #0d6efd; border-radius: 4px;"></div>
+                                    <span style="color: #212529;"><strong>Desktop:</strong> @Model.DesktopVotes</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center p-2 bg-light rounded">
+                                    <div class="me-2" style="width: 20px; height: 20px; background: #28a745; border-radius: 4px;"></div>
+                                    <span style="color: #212529;"><strong>Mobile:</strong> @Model.MobileVotes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-phone" style="font-size: 3rem; color: #dee2e6;"></i>
+                        <p class="text-muted mt-3 mb-0">No device data available yet</p>
+                        <small class="text-muted">Data will appear once students start voting</small>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-card animate-fade-in" style="animation-delay: 0.6s;">
+            <div class="admin-card-header">
+                <h4><i class="bi bi-bar-chart"></i> Votes Per Active Election</h4>
+            </div>
+            <div class="admin-card-body">
+                @if (Model.RecentElections.Any(e => e.Status == "Active"))
+                {
+                    <canvas id="votesPerElectionChart" style="max-height: 250px;"></canvas>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-bar-chart" style="font-size: 3rem; color: #dee2e6;"></i>
+                        <p class="text-muted mt-3 mb-0">No active elections</p>
+                        <small class="text-muted">Create and activate an election to see voting data</small>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Elections Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="admin-card animate-fade-in" style="animation-delay: 0.6s;">
+            <div class="admin-card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4><i class="bi bi-list-task"></i> Recent Elections</h4>
+                    <a asp-action="Elections" class="btn btn-sm btn-outline-light">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="admin-card-body p-0">
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Election Title</th>
+                                <th>Status</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Votes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentElections.Any())
+                            {
+                                @foreach (var election in Model.RecentElections)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="table-icon bg-primary">
+                                                    <i class="bi bi-trophy"></i>
+                                                </div>
+                                                <div>
+                                                    <strong style="color: #212529;">@election.Title</strong>
+                                                    <br><small class="text-muted">Election @election.ElectionID</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @if (election.Status == "Active")
+                                            {
+                                                <span class="status-badge status-active">
+                                                    <i class="bi bi-circle-fill"></i> Active
+                                                </span>
+                                            }
+                                            else if (election.Status == "Upcoming")
+                                            {
+                                                <span class="status-badge" style="background: #cfe2ff; color: #052c65;">
+                                                    <i class="bi bi-clock"></i> Upcoming
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="status-badge" style="background: #e2e3e5; color: #41464b;">
+                                                    <i class="bi bi-check-circle"></i> Ended
+                                                </span>
+                                            }
+                                        </td>
+                                        <td style="color: #212529;">@election.StartDateTime.ToString("MMM dd, yyyy")</td>
+                                        <td style="color: #212529;">@election.EndDateTime.ToString("MMM dd, yyyy")</td>
+                                        <td><span class="badge bg-success">@election.TotalVotes</span></td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a asp-action="Results" asp-route-id="@election.ElectionID" class="btn btn-sm btn-primary" title="View Results">
+                                                    <i class="bi bi-bar-chart"></i>
+                                                </a>
+                                                <a asp-action="EditElection" asp-route-id="@election.ElectionID" class="btn btn-sm btn-info" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-5">
+                                        <i class="bi bi-inbox" style="font-size: 3rem; color: #dee2e6;"></i>
+                                        <p class="mt-3 mb-2" style="color: #6c757d; font-size: 1.1rem;">No elections created yet</p>
+                                        <p class="mb-3" style="color: #6c757d;">Create your first election to get started!</p>
+                                        <a asp-action="Elections" class="btn btn-primary">
+                                            <i class="bi bi-plus-circle"></i> Create Election
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Enhanced Animations */
+@@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+.animate-slide-down {
+    animation: slideDown 0.4s ease-out;
+}
+
+/* Page Header */
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #212529;
+    margin-bottom: 0.5rem;
+}
+
+/* Enhanced Stats Cards */
+.stats-card {
+    position: relative;
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    border-left: 4px solid;
+}
+
+.stats-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.stats-card .card-decoration {
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.05;
+}
+
+.stats-card.border-primary .card-decoration { background: #0d6efd; }
+.stats-card.border-success .card-decoration { background: #28a745; }
+.stats-card.border-info .card-decoration { background: #0dcaf0; }
+.stats-card.border-warning .card-decoration { background: #ffc107; }
+
+.stats-card .card-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.stats-card.border-primary .card-icon {
+    background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+    color: white;
+}
+
+.stats-card.border-success .card-icon {
+    background: linear-gradient(135deg, #28a745, #218838);
+    color: white;
+}
+
+.stats-card.border-info .card-icon {
+    background: linear-gradient(135deg, #0dcaf0, #0aa2c0);
+    color: white;
+}
+
+.stats-card.border-warning .card-icon {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    color: white;
+}
+
+.stats-card h3 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #212529;
+    margin: 0.5rem 0;
+}
+
+.stats-card p {
+    color: #6c757d;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.card-footer-stat {
+    position: relative;
+    z-index: 1;
+}
+
+.pulse-dot {
+    animation: pulse 2s infinite;
+}
+
+@@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Quick Actions Grid */
+.quick-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.quick-action-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem;
+    border-radius: 0.75rem;
+    background: #f8f9fa;
+    text-decoration: none;
+    color: #212529;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.quick-action-item:hover {
+    background: white;
+    border-color: #0d6efd;
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+    color: #0d6efd;
+}
+
+.quick-action-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: white;
+    margin-bottom: 0.75rem;
+}
+
+.quick-action-item span {
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* Status Items */
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.status-item:hover {
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.status-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.status-content h6 {
+    margin: 0 0 0.25rem 0;
+    font-weight: 600;
+    color: #212529;
+}
+
+.status-content p {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+/* Modern Table */
+.modern-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.modern-table thead th {
+    background: #f8f9fa;
+    padding: 1rem 1.25rem;
+    font-weight: 700;
+    color: #495057;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.modern-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.modern-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.modern-table tbody td {
+    padding: 1rem 1.25rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.table-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.status-badge.status-active {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.status-badge.status-active i {
+    animation: pulse 2s infinite;
+}
+
+/* Responsive Design */
+@@media (max-width: 768px) {
+    .page-title {
+        font-size: 1.5rem;
+    }
+
+    .stats-card h3 {
+        font-size: 2rem;
+    }
+
+    .quick-action-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modern-table {
+        font-size: 0.875rem;
+    }
+
+    .modern-table thead th,
+    .modern-table tbody td {
+        padding: 0.75rem 0.5rem;
+    }
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Device Usage Chart - Only render if canvas exists
+            const deviceCanvas = document.getElementById('deviceUsageChart');
+            if (deviceCanvas) {
+                const deviceCtx = deviceCanvas.getContext('2d');
+                const desktopVotes = @Model.DesktopVotes;
+                const mobileVotes = @Model.MobileVotes;
+                
+                new Chart(deviceCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Desktop', 'Mobile'],
+                        datasets: [{
+                            data: [desktopVotes, mobileVotes],
+                            backgroundColor: ['#0d6efd', '#28a745'],
+                            borderWidth: 3,
+                            borderColor: '#fff',
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 15,
+                                    font: {
+                                        size: 13,
+                                        weight: '600'
+                                    },
+                                    color: '#212529'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = desktopVotes + mobileVotes;
+                                        const percentage = total > 0 ? ((context.parsed / total) * 100).toFixed(1) : 0;
+                                        return context.label + ': ' + context.parsed + ' votes (' + percentage + '%)';
+                                    }
+                                },
+                                backgroundColor: 'rgba(0,0,0,0.8)',
+                                padding: 12,
+                                titleFont: { size: 14, weight: 'bold' },
+                                bodyFont: { size: 13 }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Votes Per Active Election Chart - Only render if canvas exists
+            const votesCanvas = document.getElementById('votesPerElectionChart');
+            if (votesCanvas) {
+                const votesCtx = votesCanvas.getContext('2d');
+                const electionTitles = @Html.Raw(Json.Serialize(Model.RecentElections.Where(e => e.Status == "Active").Select(e => e.Title)));
+                const electionVotes = @Html.Raw(Json.Serialize(Model.RecentElections.Where(e => e.Status == "Active").Select(e => e.TotalVotes)));
+
+                new Chart(votesCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: electionTitles,
+                        datasets: [{
+                            label: 'Total Votes',
+                            data: electionVotes,
+                            backgroundColor: 'rgba(13, 110, 253, 0.8)',
+                            borderColor: '#0d6efd',
+                            borderWidth: 2,
+                            borderRadius: 8,
+                            hoverBackgroundColor: '#0d6efd'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1,
+                                    color: '#6c757d',
+                                    font: { size: 12 }
+                                },
+                                grid: {
+                                    color: '#f0f0f0',
+                                    drawBorder: false
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#212529',
+                                    font: { size: 12, weight: '600' }
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                labels: {
+                                    color: '#212529',
+                                    font: { size: 13, weight: '600' },
+                                    padding: 15
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0,0,0,0.8)',
+                                padding: 12,
+                                titleFont: { size: 14, weight: 'bold' },
+                                bodyFont: { size: 13 }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

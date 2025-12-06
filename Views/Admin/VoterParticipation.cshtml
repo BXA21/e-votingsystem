@@ -1,0 +1,143 @@
+@model List<EVotingSystem.Services.VoterParticipation>
+@{
+    ViewData["Title"] = "Voter Participation";
+    Layout = "_AdminLayout";
+    var election = ViewBag.Election as Election;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold"><i class="bi bi-people-fill"></i> Voter Participation</h2>
+        <p class="text-muted mb-0">Election: <strong>@election?.Title</strong></p>
+    </div>
+    <div>
+        <a asp-action="Results" asp-route-electionId="@election?.ElectionID" class="btn btn-primary">
+            <i class="bi bi-bar-chart"></i> Back to Results
+        </a>
+        <a asp-action="ExportResults" asp-route-electionId="@election?.ElectionID" class="btn btn-success">
+            <i class="bi bi-download"></i> Export CSV
+        </a>
+    </div>
+</div>
+
+<!-- Summary -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-success shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-check-circle text-success" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-2 mb-0 fw-bold">@Model.Count(v => v.ParticipationStatus == "Voted")</h3>
+                <p class="text-muted small mb-0">Voted</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-warning shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-x-circle text-warning" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-2 mb-0 fw-bold">@Model.Count(v => v.ParticipationStatus == "Not Voted")</h3>
+                <p class="text-muted small mb-0">Not Voted</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-primary shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-people text-primary" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-2 mb-0 fw-bold">@Model.Count</h3>
+                <p class="text-muted small mb-0">Total Students</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Important Notice -->
+<div class="alert alert-warning">
+    <i class="bi bi-shield-lock-fill"></i> 
+    <strong>Privacy Notice:</strong> This report shows who participated in voting, 
+    but NOT which candidate they voted for. Individual votes are kept confidential.
+</div>
+
+<!-- Participation Table -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-table"></i> Student Participation List</h5>
+        <div>
+            <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search by name or number..." />
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="participationTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Student Number</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Voted At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var voter = Model[i];
+                        <tr>
+                            <td>@(i+1)</td>
+                            <td><strong>@voter.StudentNumber</strong></td>
+                            <td>@voter.FullName</td>
+                            <td class="small">@voter.Email</td>
+                            <td>
+                                @if (voter.ParticipationStatus == "Voted")
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> Voted
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-x-circle"></i> Not Voted
+                                    </span>
+                                }
+                            </td>
+                            <td class="small">
+                                @if (voter.VotedAt.HasValue)
+                                {
+                                    @voter.VotedAt.Value.ToString("MMM dd, yyyy hh:mm tt")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('keyup', function() {
+            var searchValue = this.value.toLowerCase();
+            var rows = document.querySelectorAll('#participationTable tbody tr');
+            
+            rows.forEach(function(row) {
+                var text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        });
+    </script>
+}
+
+
+
+
+

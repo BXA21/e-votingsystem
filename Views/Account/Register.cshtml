@@ -1,0 +1,262 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Student Registration";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <!-- Modern Registration Card -->
+            <div class="card border-0 shadow-lg" style="border-radius: 1.5rem; overflow: hidden;">
+                <!-- Card Header with Gradient -->
+                <div class="card-header border-0 text-white text-center" style="background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%); padding: 2.5rem 2rem;">
+                    <div class="mb-3">
+                        <i class="bi bi-person-plus-fill" style="font-size: 4rem; opacity: 0.9;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2">Create Your Account</h3>
+                    <p class="mb-0 opacity-90">Join Smart Voting System</p>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body p-4">
+                    <form asp-action="Register" method="post" id="registerForm">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 shadow-sm"></div>
+
+                        <!-- Student Number -->
+                        <div class="mb-4">
+                            <label asp-for="StudentNumber" class="form-label fw-bold">
+                                <i class="bi bi-card-text text-primary me-1"></i> Student Number
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light" style="border-radius: 0.75rem 0 0 0.75rem;">
+                                    <i class="bi bi-card-text text-primary"></i>
+                                </span>
+                                <input asp-for="StudentNumber" class="form-control" placeholder="e.g., GC2025001" style="border-radius: 0 0.75rem 0.75rem 0;" />
+                            </div>
+                            <span asp-validation-for="StudentNumber" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Full Name -->
+                        <div class="mb-4">
+                            <label asp-for="FullName" class="form-label fw-bold">
+                                <i class="bi bi-person text-primary me-1"></i> Full Name
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light" style="border-radius: 0.75rem 0 0 0.75rem;">
+                                    <i class="bi bi-person-fill text-primary"></i>
+                                </span>
+                                <input asp-for="FullName" class="form-control" placeholder="Enter your complete name" style="border-radius: 0 0.75rem 0.75rem 0;" />
+                            </div>
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-4">
+                            <label asp-for="Email" class="form-label fw-bold">
+                                <i class="bi bi-envelope text-primary me-1"></i> Email Address
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light" style="border-radius: 0.75rem 0 0 0.75rem;">
+                                    <i class="bi bi-envelope-fill text-primary"></i>
+                                </span>
+                                <input asp-for="Email" class="form-control" placeholder="your.email@student.gulfcollege.edu.om" style="border-radius: 0 0.75rem 0.75rem 0;" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Department -->
+                        <div class="mb-4">
+                            <label asp-for="Department" class="form-label fw-bold">
+                                <i class="bi bi-building text-primary me-1"></i> Department
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light" style="border-radius: 0.75rem 0 0 0.75rem;">
+                                    <i class="bi bi-building text-primary"></i>
+                                </span>
+                                <select asp-for="Department" class="form-select" style="border-radius: 0 0.75rem 0.75rem 0;">
+                                    <option value="">-- Select Your Department --</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Business Administration">Business Administration</option>
+                                    <option value="Engineering">Engineering</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="Accounting & Finance">Accounting & Finance</option>
+                                    <option value="Management">Management</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="Department" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label fw-bold">
+                                <i class="bi bi-lock text-primary me-1"></i> Password
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light" style="border-radius: 0.75rem 0 0 0.75rem;">
+                                    <i class="bi bi-lock-fill text-primary"></i>
+                                </span>
+                                <input asp-for="Password" class="form-control" placeholder="Create a strong password" type="password" id="passwordInput" style="border-left: none;" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('passwordInput', 'toggleIcon1')" style="border-radius: 0 0.75rem 0.75rem 0; border-left: none;">
+                                    <i class="bi bi-eye" id="toggleIcon1"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                            <div class="mt-2">
+                                <div class="progress" style="height: 5px; border-radius: 1rem;">
+                                    <div id="passwordStrength" class="progress-bar" style="width: 0%; transition: all 0.3s ease;"></div>
+                                </div>
+                                <small class="text-muted d-block mt-1">
+                                    <i class="bi bi-info-circle"></i> Use at least 6 characters with mix of letters and numbers
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="mb-4">
+                            <label asp-for="ConfirmPassword" class="form-label fw-bold">
+                                <i class="bi bi-lock-fill text-primary me-1"></i> Confirm Password
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light" style="border-radius: 0.75rem 0 0 0.75rem;">
+                                    <i class="bi bi-shield-lock-fill text-primary"></i>
+                                </span>
+                                <input asp-for="ConfirmPassword" class="form-control" placeholder="Re-enter your password" type="password" id="confirmPasswordInput" style="border-left: none;" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPasswordInput', 'toggleIcon2')" style="border-radius: 0 0.75rem 0.75rem 0; border-left: none;">
+                                    <i class="bi bi-eye" id="toggleIcon2"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Terms Agreement -->
+                        <div class="mb-4">
+                            <div class="card bg-light border-0" style="border-radius: 0.75rem;">
+                                <div class="card-body p-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="termsCheck" required style="width: 1.25rem; height: 1.25rem;">
+                                        <label class="form-check-label ms-2" for="termsCheck" style="margin-top: 2px;">
+                                            I agree to the <a href="#" class="text-primary">Terms of Service</a> and <a href="#" class="text-primary">Privacy Policy</a>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-lg text-white fw-bold shadow" style="background: linear-gradient(135deg, #0d6efd, #0b5ed7); border-radius: 0.75rem; padding: 1rem;">
+                                <i class="bi bi-check-circle me-2"></i> Create Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer bg-light border-0 text-center py-4" style="border-radius: 0 0 1.5rem 1.5rem;">
+                    <p class="mb-0">
+                        Already have an account? 
+                        <a asp-action="Login" class="fw-bold text-primary text-decoration-none">
+                            <i class="bi bi-box-arrow-in-right"></i> Sign In
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('bi-eye');
+                toggleIcon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('bi-eye-slash');
+                toggleIcon.classList.add('bi-eye');
+            }
+        }
+
+        // Password strength indicator
+        document.getElementById('passwordInput').addEventListener('input', function() {
+            const password = this.value;
+            const strength = document.getElementById('passwordStrength');
+            
+            let score = 0;
+            if (password.length >= 6) score++;
+            if (password.length >= 10) score++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+            if (/\d/.test(password)) score++;
+            if (/[^a-zA-Z\d]/.test(password)) score++;
+            
+            const percent = (score / 5) * 100;
+            strength.style.width = percent + '%';
+            
+            if (percent < 40) {
+                strength.classList.remove('bg-warning', 'bg-success');
+                strength.classList.add('bg-danger');
+            } else if (percent < 80) {
+                strength.classList.remove('bg-danger', 'bg-success');
+                strength.classList.add('bg-warning');
+            } else {
+                strength.classList.remove('bg-danger', 'bg-warning');
+                strength.classList.add('bg-success');
+            }
+        });
+
+        // Form submission animation
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const termsCheck = document.getElementById('termsCheck');
+            if (!termsCheck.checked) {
+                e.preventDefault();
+                alert('Please agree to the Terms of Service and Privacy Policy');
+                return;
+            }
+
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Creating Account...';
+            btn.disabled = true;
+        });
+
+        // Smooth animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const card = document.querySelector('.card');
+            card.style.animation = 'fadeInUp 0.6s ease-out';
+        });
+    </script>
+
+    <style>
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+
+        .input-group:focus-within .input-group-text {
+            border-color: #0d6efd;
+            background: rgba(13, 110, 253, 0.05);
+        }
+
+        .input-group-text {
+            border-color: #dee2e6;
+        }
+    </style>
+}

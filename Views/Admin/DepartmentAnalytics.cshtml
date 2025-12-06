@@ -1,0 +1,170 @@
+@model DepartmentAnalyticsViewModel
+@{
+    ViewData["Title"] = "Department Analytics";
+    Layout = "_AdminLayout";
+}
+
+<!-- Page Header -->
+<div class="page-header mb-4">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="page-title">
+                <i class="bi bi-bar-chart-line"></i> Department Analytics
+            </h1>
+            <p class="text-muted mb-0">Turnout statistics by department for: <strong>@Model.ElectionTitle</strong></p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <a asp-action="Elections" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Elections
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stats-card border-primary">
+            <div class="card-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="card-content">
+                <h3>@Model.TotalRegistered</h3>
+                <p>Total Registered</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card border-success">
+            <div class="card-icon">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="card-content">
+                <h3>@Model.TotalVoted</h3>
+                <p>Total Voted</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card border-info">
+            <div class="card-icon">
+                <i class="bi bi-percent"></i>
+            </div>
+            <div class="card-content">
+                <h3>@Model.OverallTurnout.ToString("F1")%</h3>
+                <p>Overall Turnout</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Department Statistics Table -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h5><i class="bi bi-table"></i> Department Statistics</h5>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Registered</th>
+                        <th>Voted</th>
+                        <th>Turnout %</th>
+                        <th>Progress Bar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.DepartmentStats == null || !Model.DepartmentStats.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox" style="font-size: 2rem; opacity: 0.3;"></i>
+                                <p class="mt-2 mb-0">No department data available.</p>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var dept in Model.DepartmentStats.OrderByDescending(d => d.TurnoutPercentage))
+                        {
+                            <tr>
+                                <td><strong>@dept.Department</strong></td>
+                                <td><span class="badge bg-info">@dept.RegisteredCount</span></td>
+                                <td><span class="badge bg-success">@dept.VotedCount</span></td>
+                                <td>
+                                    <strong class="@(dept.TurnoutPercentage >= 50 ? "text-success" : dept.TurnoutPercentage >= 25 ? "text-warning" : "text-danger")">
+                                        @dept.TurnoutPercentage.ToString("F1")%
+                                    </strong>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 25px;">
+                                        <div class="progress-bar @(dept.TurnoutPercentage >= 50 ? "bg-success" : dept.TurnoutPercentage >= 25 ? "bg-warning" : "bg-danger")" 
+                                             role="progressbar" 
+                                             style="width: @(Math.Min(100, dept.TurnoutPercentage))%"
+                                             aria-valuenow="@dept.TurnoutPercentage" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            @dept.TurnoutPercentage.ToString("F1")%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5><i class="bi bi-pie-chart"></i> Department Turnout Distribution</h5>
+    </div>
+    <div class="admin-card-body">
+        <canvas id="departmentChart" height="100"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script>
+        const ctx = document.getElementById('departmentChart').getContext('2d');
+        const departments = @Html.Raw(Json.Serialize(Model.DepartmentStats?.Select(d => d.Department) ?? new List<string>()));
+        const turnouts = @Html.Raw(Json.Serialize(Model.DepartmentStats?.Select(d => d.TurnoutPercentage) ?? new List<double>()));
+
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: departments,
+                datasets: [{
+                    data: turnouts,
+                    backgroundColor: [
+                        '#0d6efd', '#28a745', '#ffc107', '#dc3545', '#17a2b8',
+                        '#6f42c1', '#fd7e14', '#20c997', '#e83e8c', '#6c757d'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed.toFixed(1) + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}
+

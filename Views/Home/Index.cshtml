@@ -1,0 +1,214 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Modern Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-white fade-in">
+                <div class="mb-4">
+                    <span class="badge bg-white text-primary px-3 py-2 shadow-soft">
+                        <i class="bi bi-shield-check"></i> Secure & Reliable
+                    </span>
+                </div>
+                <h1 class="display-3 fw-bold mb-4">
+                    Smart Voting<br/>System
+                </h1>
+                <p class="lead mb-4" style="font-size: 1.25rem; opacity: 0.95;">
+                    A modern, secure, and intelligent platform for conducting digital elections with smart features and world-class design.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-lg shadow-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Student Login
+                    </a>
+                    <a asp-controller="Admin" asp-action="Login" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-shield-lock"></i> Admin Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-5 mt-lg-0 text-center fade-in">
+                <div class="position-relative">
+                    <div class="pulse-animation" style="display: inline-block;">
+                        <i class="bi bi-check2-circle" style="font-size: 15rem; color: rgba(255, 255, 255, 0.9);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.95) 0%, rgba(11, 94, 215, 0.95) 100%);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-white mb-3" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">Why Choose Our E-Voting System?</h2>
+            <p class="lead text-white" style="opacity: 0.95;">Built with security, simplicity, and accessibility in mind</p>
+        </div>
+        
+        <div class="row g-4 mb-5">
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-soft fade-in">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">
+                            <i class="bi bi-shield-check text-white" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Secure Voting</h5>
+                        <p class="text-muted">
+                            Advanced security measures ensure one vote per student with encrypted data protection.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-soft fade-in">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">
+                            <i class="bi bi-speedometer2 text-white" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Fast & Efficient</h5>
+                        <p class="text-muted">
+                            Cast your vote in under 2 minutes with instant result calculations and real-time updates.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-soft fade-in">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">
+                            <i class="bi bi-phone text-white" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Mobile Friendly</h5>
+                        <p class="text-muted">
+                            Fully responsive design works seamlessly on phones, tablets, and desktops.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-soft fade-in">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">
+                            <i class="bi bi-graph-up text-white" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Real-Time Analytics</h5>
+                        <p class="text-muted">
+                            Comprehensive dashboards with charts, turnout rates, and detailed reports.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-gradient mb-3">How It Works</h2>
+            <p class="lead text-muted">Simple, secure, and straightforward voting process</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center">
+                    <div class="rounded-circle bg-gradient-primary d-inline-flex align-items-center justify-content-center shadow-lg mb-4" 
+                         style="width: 100px; height: 100px;">
+                        <span class="text-white fw-bold" style="font-size: 2.5rem;">1</span>
+                    </div>
+                    <h5 class="fw-bold mb-3">Register / Login</h5>
+                    <p class="text-muted">Create your account or login with your student credentials</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center">
+                    <div class="rounded-circle bg-gradient-success d-inline-flex align-items-center justify-content-center shadow-lg mb-4" 
+                         style="width: 100px; height: 100px;">
+                        <span class="text-white fw-bold" style="font-size: 2.5rem;">2</span>
+                    </div>
+                    <h5 class="fw-bold mb-3">View Elections</h5>
+                    <p class="text-muted">Browse active elections and view candidate information</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center shadow-lg mb-4" 
+                         style="width: 100px; height: 100px; background: linear-gradient(135deg, #ffc107, #e0a800);">
+                        <span class="text-white fw-bold" style="font-size: 2.5rem;">3</span>
+                    </div>
+                    <h5 class="fw-bold mb-3">Cast Your Vote</h5>
+                    <p class="text-muted">Select your preferred candidate and submit securely</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center shadow-lg mb-4" 
+                         style="width: 100px; height: 100px; background: linear-gradient(135deg, #dc3545, #c82333);">
+                        <span class="text-white fw-bold" style="font-size: 2.5rem;">4</span>
+                    </div>
+                    <h5 class="fw-bold mb-3">Confirmation</h5>
+                    <p class="text-muted">Receive instant confirmation and see results after election ends</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);">
+    <div class="container text-center text-white py-5">
+        <h2 class="display-5 fw-bold mb-4">Ready to Vote?</h2>
+        <p class="lead mb-4">Join thousands of students in shaping the future with intelligent digital voting</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg shadow-lg">
+                <i class="bi bi-person-plus"></i> Register Now
+            </a>
+            <a asp-controller="Home" asp-action="About" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-info-circle"></i> Learn More
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-soft h-100">
+                    <div class="card-body p-4">
+                        <i class="bi bi-people-fill text-primary mb-3" style="font-size: 3rem;"></i>
+                        <h3 class="fw-bold text-gradient">5,000+</h3>
+                        <p class="text-muted mb-0">Active Students</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-soft h-100">
+                    <div class="card-body p-4">
+                        <i class="bi bi-check-circle-fill text-success mb-3" style="font-size: 3rem;"></i>
+                        <h3 class="fw-bold text-gradient">99.9%</h3>
+                        <p class="text-muted mb-0">System Uptime</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-soft h-100">
+                    <div class="card-body p-4">
+                        <i class="bi bi-shield-check text-primary mb-3" style="font-size: 3rem;"></i>
+                        <h3 class="fw-bold text-gradient">100%</h3>
+                        <p class="text-muted mb-0">Secure & Anonymous</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
