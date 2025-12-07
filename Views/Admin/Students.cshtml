@@ -180,6 +180,81 @@
     </div>
 </div>
 
-
-
-
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.MockBackend) {
+                const students = MockBackend.getStudents();
+                const votes = MockBackend.getVotes();
+                
+                // Update total badge
+                const totalBadge = document.querySelector('.page-header .badge');
+                if (totalBadge) totalBadge.textContent = 'Total: ' + students.length;
+                
+                // Get departments
+                const departments = [...new Set(students.map(s => s.Department).filter(d => d))];
+                const deptSelect = document.querySelector('select[name="departmentFilter"]');
+                if (deptSelect) {
+                    departments.forEach(d => {
+                        const opt = document.createElement('option');
+                        opt.value = d;
+                        opt.textContent = d;
+                        deptSelect.appendChild(opt);
+                    });
+                }
+                
+                // Update table
+                const tbody = document.querySelector('.modern-table tbody');
+                if (tbody) {
+                    if (students.length > 0) {
+                        tbody.innerHTML = students.map(student => {
+                            const studentVotes = votes.filter(v => v.StudentID === student.StudentID).length;
+                            const lastLogin = student.LastLoginDate ? new Date(student.LastLoginDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) : 'Never';
+                            
+                            return `
+                                <tr>
+                                    <td><strong>${student.StudentNumber}</strong></td>
+                                    <td>${student.FullName}</td>
+                                    <td>${student.Email}</td>
+                                    <td>${student.Department ? '<span class="badge bg-info">' + student.Department + '</span>' : '<span class="text-muted">-</span>'}</td>
+                                    <td>
+                                        ${student.IsActive ? 
+                                            '<span class="status-badge status-active"><i class="bi bi-check-circle"></i> Active</span>' : 
+                                            '<span class="status-badge status-inactive"><i class="bi bi-x-circle"></i> Inactive</span>'}
+                                    </td>
+                                    <td><small>${lastLogin}</small></td>
+                                    <td><span class="badge bg-success">${studentVotes}</span></td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <form action="/Admin/ToggleStudentStatus/${student.StudentID}" method="post" class="d-inline">
+                                                <input type="hidden" name="__RequestVerificationToken" value="mock">
+                                                <button type="submit" class="btn btn-sm ${student.IsActive ? 'btn-warning' : 'btn-success'}" title="${student.IsActive ? 'Deactivate' : 'Activate'}">
+                                                    <i class="bi bi-${student.IsActive ? 'toggle-on' : 'toggle-off'}"></i>
+                                                </button>
+                                            </form>
+                                            <form action="/Admin/ResetStudentPassword/${student.StudentID}" method="post" class="d-inline" onsubmit="return confirm('Reset password for ${student.FullName}?');">
+                                                <input type="hidden" name="__RequestVerificationToken" value="mock">
+                                                <button type="submit" class="btn btn-sm btn-info" title="Reset Password">
+                                                    <i class="bi bi-key"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    } else {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox" style="font-size: 2rem; opacity: 0.3;"></i>
+                                    <p class="mt-2 mb-0">No students found.</p>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                }
+            }
+        });
+    </script>
+}

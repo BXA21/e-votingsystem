@@ -130,6 +130,109 @@ else
 }
 </style>
 
-
-
-
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.MockBackend) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const electionId = urlParams.get('electionId');
+                
+                if (electionId) {
+                    const elections = MockBackend.getElections();
+                    const candidates = MockBackend.getCandidates().filter(c => c.ElectionID === parseInt(electionId));
+                    const votes = MockBackend.getVotes();
+                    const election = elections.find(e => e.ElectionID === parseInt(electionId));
+                    
+                    // Update title
+                    const titleEl = document.querySelector('.page-header p strong');
+                    if (titleEl && election) titleEl.textContent = election.Title;
+                    
+                    // Update badge count
+                    const badge = document.querySelector('.page-header .badge');
+                    if (badge) badge.textContent = candidates.length + ' Candidates';
+                    
+                    // Update Add Candidate link
+                    const addBtn = document.querySelector('a[href*="CreateCandidate"]');
+                    if (addBtn) addBtn.href = '/Admin/CreateCandidate?electionId=' + electionId;
+                    
+                    // Update container with candidates
+                    const container = document.querySelector('.admin-page-content > .row.g-4, .admin-page-content > .admin-card');
+                    
+                    if (container) {
+                        if (candidates.length > 0) {
+                            const parent = container.parentNode;
+                            
+                            const newContainer = document.createElement('div');
+                            newContainer.className = 'row g-4';
+                            newContainer.innerHTML = candidates.map((candidate, index) => {
+                                const voteCount = votes.filter(v => v.CandidateID === candidate.CandidateID).length;
+                                return `
+                                    <div class="col-md-6 col-lg-4 animate-fade-in" style="animation-delay: ${index * 0.1}s;">
+                                        <div class="admin-card h-100" style="transition: all 0.3s ease;">
+                                            <div class="admin-card-body">
+                                                <div class="text-center mb-3">
+                                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 120px; height: 120px; background: linear-gradient(135deg, #6c757d, #5a6268); border: 4px solid #dee2e6; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                                                        <i class="bi bi-person-fill text-white" style="font-size: 3.5rem;"></i>
+                                                    </div>
+                                                </div>
+                                                
+                                                <h5 class="text-center mb-2" style="color: #212529 !important; font-weight: 700; font-size: 1.25rem;">${candidate.FullName}</h5>
+                                                <p class="text-center mb-3" style="color: #6c757d !important;">
+                                                    <i class="bi bi-award me-1"></i><strong style="color: #495057;">Position:</strong> ${candidate.Position}
+                                                </p>
+                                                
+                                                ${candidate.Description ? '<p class="small mb-3" style="color: #6c757d !important; line-height: 1.6;">' + candidate.Description + '</p>' : ''}
+                                                
+                                                <div class="text-center mb-3">
+                                                    <span class="badge me-2" style="background: linear-gradient(135deg, #0dcaf0, #0aa2c0); color: white; padding: 0.5rem 0.75rem; font-size: 0.85rem;">
+                                                        <i class="bi bi-sort-numeric-down"></i> Display Order: ${candidate.DisplayOrder || 0}
+                                                    </span>
+                                                    <span class="badge" style="background: linear-gradient(135deg, #0d6efd, #0b5ed7); color: white; padding: 0.5rem 0.75rem; font-size: 0.85rem;">
+                                                        <i class="bi bi-hand-thumbs-up-fill"></i> ${voteCount} votes
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="admin-card-footer" style="background: #f8f9fa; border-top: 1px solid #dee2e6;">
+                                                <div class="d-flex gap-2 justify-content-center">
+                                                    <a href="/Admin/EditCandidate/${candidate.CandidateID}" class="btn btn-primary" style="flex: 1;">
+                                                        <i class="bi bi-pencil-fill"></i> Edit
+                                                    </a>
+                                                    ${voteCount === 0 ? `
+                                                        <form action="/Admin/DeleteCandidate/${candidate.CandidateID}?electionId=${electionId}" method="post" class="d-inline" style="flex: 1;" onsubmit="return confirm('Are you sure you want to delete this candidate?');">
+                                                            <input type="hidden" name="__RequestVerificationToken" value="mock">
+                                                            <button type="submit" class="btn btn-danger w-100">
+                                                                <i class="bi bi-trash-fill"></i> Delete
+                                                            </button>
+                                                        </form>
+                                                    ` : '<button class="btn btn-secondary" disabled style="flex: 1;"><i class="bi bi-lock"></i> Has Votes</button>'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+                            
+                            container.replaceWith(newContainer);
+                        } else {
+                            // Show empty state
+                            container.innerHTML = `
+                                <div class="admin-card-body text-center py-5">
+                                    <div class="mb-4">
+                                        <i class="bi bi-person-plus" style="font-size: 5rem; color: #dee2e6;"></i>
+                                    </div>
+                                    <h4 style="color: #212529 !important; margin-bottom: 1rem;">No Candidates Yet</h4>
+                                    <p style="color: #6c757d !important; font-size: 1.1rem; margin-bottom: 2rem;">
+                                        Start building your election by adding the first candidate
+                                    </p>
+                                    <a href="/Admin/CreateCandidate?electionId=${electionId}" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-plus-circle-fill"></i> Add Your First Candidate
+                                    </a>
+                                </div>
+                            `;
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

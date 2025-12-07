@@ -150,14 +150,61 @@
             });
         });
 
-        // Confirmation before submit
+        // Override form submission to use mock backend
         document.getElementById('voteForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
             const selectedCandidate = document.querySelector('input[name="selectedCandidateId"]:checked');
+            if (!selectedCandidate) {
+                MockBackend.showAlert('Please select a candidate.', 'danger');
+                return;
+            }
+            
+            const electionId = document.querySelector('[name="electionId"]').value;
+            const candidateId = selectedCandidate.value;
             const candidateName = selectedCandidate.closest('.card-body').querySelector('.card-title').textContent;
             
             if (!confirm(`Are you sure you want to vote for ${candidateName}? This action cannot be undone.`)) {
-                e.preventDefault();
+                return;
             }
+            
+            const btn = document.getElementById('submitBtn');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Submitting Vote...';
+            btn.disabled = true;
+            
+            // Simulate network delay for realism
+            setTimeout(() => {
+                const result = MockBackend.castVote(electionId, candidateId);
+                
+                if (result.success) {
+                    MockBackend.showAlert('Your vote has been recorded successfully! Thank you for participating.', 'success');
+                    
+                    // Show a nice confirmation
+                    const cardBody = document.querySelector('.card-body');
+                    cardBody.innerHTML = `
+                        <div class="text-center py-5">
+                            <div class="mb-4">
+                                <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                            </div>
+                            <h3 class="fw-bold text-success mb-3">Vote Submitted Successfully!</h3>
+                            <p class="lead mb-4">
+                                You voted for <strong>${result.candidate.FullName}</strong><br>
+                                in <strong>${result.election.Title}</strong>
+                            </p>
+                            <p class="text-muted mb-4">
+                                <i class="bi bi-clock"></i> Timestamp: ${new Date().toLocaleString()}
+                            </p>
+                            <a href="/Student/Dashboard" class="btn btn-primary btn-lg">
+                                <i class="bi bi-house-door"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    MockBackend.showAlert(result.message, 'danger');
+                    btn.innerHTML = '<i class="bi bi-check-circle"></i> Submit Vote';
+                    btn.disabled = false;
+                }
+            }, 1000);
         });
     </script>
 }

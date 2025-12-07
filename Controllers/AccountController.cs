@@ -10,18 +10,22 @@ namespace EVotingSystem.Controllers
     public class AccountController : Controller
     {
         private readonly IAuthService _authService;
+        private readonly IConfiguration _configuration;
+        private readonly bool _mockMode;
 
-        public AccountController(IAuthService authService)
+        public AccountController(IAuthService authService, IConfiguration configuration)
         {
             _authService = authService;
+            _configuration = configuration;
+            _mockMode = configuration.GetValue<bool>("MockMode", false);
         }
 
         // GET: Account/Register
         [HttpGet]
         public IActionResult Register()
         {
-            // Redirect if already logged in
-            if (_authService.IsStudentLoggedIn())
+            // In mock mode, don't redirect - let frontend handle session
+            if (!_mockMode && _authService.IsStudentLoggedIn())
             {
                 return RedirectToAction("Dashboard", "Student");
             }
@@ -55,8 +59,8 @@ namespace EVotingSystem.Controllers
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
-            // Redirect if already logged in
-            if (_authService.IsStudentLoggedIn())
+            // In mock mode, don't redirect - let frontend handle session
+            if (!_mockMode && _authService.IsStudentLoggedIn())
             {
                 return RedirectToAction("Dashboard", "Student");
             }

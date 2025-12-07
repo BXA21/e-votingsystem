@@ -159,7 +159,153 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.MockBackend) {
+                const session = MockBackend.getSession();
+                if (!session || session.type !== 'Student') {
+                    MockBackend.showAlert('Please log in to view your profile.', 'danger');
+                    setTimeout(() => window.location.href = '/Account/Login', 1500);
+                    return;
+                }
+                
+                const students = MockBackend.getStudents();
+                const student = students.find(s => s.StudentID === session.StudentID);
+                const votes = MockBackend.getVotes();
+                const studentVotes = votes.filter(v => v.StudentID === session.StudentID);
+                
+                if (student) {
+                    // Populate profile header
+                    const headerName = document.querySelector('.card-body.text-white h2');
+                    const headerStudentNum = document.querySelector('.card-body.text-white p');
+                    if (headerName) headerName.textContent = student.FullName;
+                    if (headerStudentNum) headerStudentNum.textContent = 'Student Number: ' + student.StudentNumber;
+                    
+                    // Populate profile form fields
+                    const studentNumField = document.querySelector('input[value=""][disabled]');
+                    const fullNameField = document.querySelectorAll('input[disabled]');
+                    
+                    // Find and update disabled fields
+                    fullNameField.forEach(field => {
+                        const label = field.closest('.col-md-6')?.querySelector('label');
+                        if (label?.textContent.includes('Student Number')) {
+                            field.value = student.StudentNumber;
+                        } else if (label?.textContent.includes('Full Name')) {
+                            field.value = student.FullName;
+                        }
+                    });
+                    
+                    // Update editable fields
+                    const emailField = document.querySelector('[name="Email"]');
+                    const deptField = document.querySelector('[name="Department"]');
+                    if (emailField) emailField.value = student.Email || '';
+                    if (deptField) deptField.value = student.Department || '';
+                    
+                    // Update statistics
+                    const statCards = document.querySelectorAll('.card.border-0.shadow-soft.text-center h3');
+                    statCards.forEach(stat => {
+                        const label = stat.closest('.card-body')?.querySelector('p.text-muted');
+                        if (label?.textContent.includes('Total Votes')) {
+                            stat.textContent = studentVotes.length;
+                        } else if (label?.textContent.includes('Member Since')) {
+                            const createdDate = new Date(student.CreatedDate);
+                            stat.textContent = createdDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                        } else if (label?.textContent.includes('Last Login')) {
+                            if (student.LastLoginDate) {
+                                const lastLogin = new Date(student.LastLoginDate);
+                                stat.textContent = lastLogin.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+                            } else {
+                                stat.innerHTML = '<span class="text-muted">Never</span>';
+                            }
+                        }
+                    });
+                }
+                
+                // Handle Update Profile form
+                const profileForm = document.querySelector('form[action*="UpdateProfile"]');
+                if (profileForm) {
+                    profileForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        
+                        const email = document.querySelector('[name="Email"]').value;
+                        const department = document.querySelector('[name="Department"]').value;
+                        
+                        const btn = this.querySelector('button[type="submit"]');
+                        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Updating...';
+                        btn.disabled = true;
+                        
+                        setTimeout(() => {
+                            // Update in localStorage
+                            const students = MockBackend.getStudents();
+                            const index = students.findIndex(s => s.StudentID === session.StudentID);
+                            if (index !== -1) {
+                                students[index].Email = email;
+                                students[index].Department = department;
+                                localStorage.setItem('evoting_students', JSON.stringify(students));
+                                
+                                MockBackend.showAlert('Profile updated successfully!', 'success');
+                            } else {
+                                MockBackend.showAlert('Failed to update profile.', 'danger');
+                            }
+                            
+                            btn.innerHTML = '<i class="bi bi-save"></i> Update Profile';
+                            btn.disabled = false;
+                        }, 800);
+                    });
+                }
+                
+                // Handle Change Password form
+                const passwordForm = document.querySelector('form[action*="ChangePassword"]');
+                if (passwordForm) {
+                    passwordForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        
+                        const currentPassword = document.querySelector('[name="CurrentPassword"]').value;
+                        const newPassword = document.querySelector('[name="NewPassword"]').value;
+                        const confirmPassword = document.querySelector('[name="ConfirmPassword"]').value;
+                        
+                        if (newPassword !== confirmPassword) {
+                            MockBackend.showAlert('New password and confirmation do not match.', 'danger');
+                            return;
+                        }
+                        
+                        if (newPassword.length < 6) {
+                            MockBackend.showAlert('Password must be at least 6 characters.', 'danger');
+                            return;
+                        }
+                        
+                        const btn = this.querySelector('button[type="submit"]');
+                        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Changing...';
+                        btn.disabled = true;
+                        
+                        setTimeout(() => {
+                            const students = MockBackend.getStudents();
+                            const student = students.find(s => s.StudentID === session.StudentID);
+                            
+                            if (student && student.PasswordHash === currentPassword) {
+                                student.PasswordHash = newPassword;
+                                localStorage.setItem('evoting_students', JSON.stringify(students));
+                                
+                                MockBackend.showAlert('Password changed successfully!', 'success');
+                                
+                                // Clear form
+                                document.querySelector('[name="CurrentPassword"]').value = '';
+                                document.querySelector('[name="NewPassword"]').value = '';
+                                document.querySelector('[name="ConfirmPassword"]').value = '';
+                            } else {
+                                MockBackend.showAlert('Current password is incorrect.', 'danger');
+                            }
+                            
+                            btn.innerHTML = '<i class="bi bi-key"></i> Change Password';
+                            btn.disabled = false;
+                        }, 800);
+                    });
+                }
+            }
+        });
+    </script>
 }
+
 
 
 

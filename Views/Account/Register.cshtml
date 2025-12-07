@@ -212,18 +212,58 @@
             }
         });
 
-        // Form submission animation
+        // Form submission with mock backend
         document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
             const termsCheck = document.getElementById('termsCheck');
             if (!termsCheck.checked) {
-                e.preventDefault();
-                alert('Please agree to the Terms of Service and Privacy Policy');
+                MockBackend.showAlert('Please agree to the Terms of Service and Privacy Policy', 'danger');
+                return;
+            }
+
+            const data = {
+                StudentNumber: document.querySelector('[name="StudentNumber"]').value,
+                FullName: document.querySelector('[name="FullName"]').value,
+                Email: document.querySelector('[name="Email"]').value,
+                Department: document.querySelector('[name="Department"]').value,
+                Password: document.querySelector('[name="Password"]').value,
+                ConfirmPassword: document.querySelector('[name="ConfirmPassword"]').value
+            };
+            
+            // Validation
+            if (!data.StudentNumber || !data.FullName || !data.Email || !data.Department || !data.Password) {
+                MockBackend.showAlert('Please fill in all required fields.', 'danger');
+                return;
+            }
+            
+            if (data.Password !== data.ConfirmPassword) {
+                MockBackend.showAlert('Passwords do not match!', 'danger');
+                return;
+            }
+            
+            if (data.Password.length < 6) {
+                MockBackend.showAlert('Password must be at least 6 characters long.', 'danger');
                 return;
             }
 
             const btn = this.querySelector('button[type="submit"]');
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Creating Account...';
             btn.disabled = true;
+            
+            // Simulate network delay for realism
+            setTimeout(() => {
+                const result = MockBackend.registerStudent(data);
+                
+                if (result.success) {
+                    MockBackend.showAlert(result.message, 'success');
+                    setTimeout(() => window.location.href = '/Account/Login', 2000);
+                } else {
+                    MockBackend.showAlert(result.message, 'danger');
+                    btn.innerHTML = '<i class="bi bi-check-circle me-2"></i> Create Account';
+                    btn.disabled = false;
+                }
+            }, 1000);
         });
 
         // Smooth animations

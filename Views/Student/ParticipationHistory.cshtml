@@ -17,107 +17,143 @@
         </div>
     </div>
 
-    @if (Model.ParticipationRecords == null || !Model.ParticipationRecords.Any())
-    {
+    <!-- Content Container - JavaScript will populate this -->
+    <div id="history-content">
         <div class="card border-0 shadow-soft">
             <div class="card-body text-center py-5">
-                <div class="empty-state">
-                    <i class="bi bi-inbox text-muted" style="font-size: 5rem; opacity: 0.3;"></i>
-                    <h4 class="mt-4 mb-2">No Participation History</h4>
-                    <p class="text-muted">
-                        You haven't voted in any elections yet. Visit the dashboard to find active elections.
-                    </p>
-                    <a asp-action="Dashboard" class="btn btn-primary mt-3">
-                        <i class="bi bi-arrow-left"></i> Back to Dashboard
-                    </a>
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
                 </div>
+                <h4 class="mt-2 mb-2">Loading Participation History...</h4>
+                <p class="text-muted">Please wait while we fetch your voting records.</p>
             </div>
         </div>
-    }
-    else
-    {
-        <div class="card border-0 shadow-soft">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-list-check"></i> Elections You Voted In</h5>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Election Title</th>
-                                <th>Voted Date</th>
-                                <th>Device Used</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var record in Model.ParticipationRecords)
-                            {
-                                <tr>
-                                    <td>
-                                        <strong>@record.ElectionTitle</strong>
-                                    </td>
-                                    <td>
-                                        <i class="bi bi-calendar3"></i> @record.VotedDate.ToString("MMM dd, yyyy")
-                                        <br>
-                                        <small class="text-muted">@record.VotedDate.ToString("hh:mm tt")</small>
-                                    </td>
-                                    <td>
-                                        @if (record.DeviceType == "Mobile")
-                                        {
-                                            <span class="badge bg-info">
-                                                <i class="bi bi-phone"></i> Mobile
-                                            </span>
-                                        }
-                                        else if (record.DeviceType == "Desktop")
-                                        {
-                                            <span class="badge bg-primary">
-                                                <i class="bi bi-laptop"></i> Desktop
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-secondary">
-                                                <i class="bi bi-question-circle"></i> Unknown
-                                            </span>
-                                        }
-                                    </td>
-                                    <td>
-                                        @if (record.ElectionStatus == "Completed")
-                                        {
-                                            <span class="badge bg-secondary">
-                                                <i class="bi bi-check-circle"></i> Completed
-                                            </span>
-                                        }
-                                        else if (record.ElectionStatus == "Active")
-                                        {
-                                            <span class="badge bg-success">
-                                                <i class="bi bi-circle-fill"></i> Active
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-info">
-                                                <i class="bi bi-clock"></i> Upcoming
-                                            </span>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="mt-4 text-center">
-            <a asp-action="Dashboard" class="btn btn-primary">
-                <i class="bi bi-arrow-left"></i> Back to Dashboard
-            </a>
-        </div>
-    }
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.MockBackend) {
+                const session = MockBackend.getSession();
+                if (!session || session.type !== 'Student') {
+                    MockBackend.showAlert('Please log in to view your participation history.', 'danger');
+                    setTimeout(() => window.location.href = '/Account/Login', 1500);
+                    return;
+                }
+                
+                const votes = MockBackend.getVotes();
+                const elections = MockBackend.getElections();
+                const studentVotes = votes.filter(v => v.StudentID === session.StudentID);
+                
+                const container = document.getElementById('history-content');
+                
+                if (studentVotes.length === 0) {
+                    // Show empty state
+                    container.innerHTML = `
+                        <div class="card border-0 shadow-soft">
+                            <div class="card-body text-center py-5">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox text-muted" style="font-size: 5rem; opacity: 0.3;"></i>
+                                    <h4 class="mt-4 mb-2">No Participation History</h4>
+                                    <p class="text-muted">
+                                        You haven't voted in any elections yet. Visit the dashboard to find active elections.
+                                    </p>
+                                    <a href="/Student/Dashboard" class="btn btn-primary mt-3">
+                                        <i class="bi bi-arrow-left"></i> Back to Dashboard
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Build participation records
+                    const records = studentVotes.map(vote => {
+                        const election = elections.find(e => e.ElectionID === vote.ElectionID);
+                        return {
+                            electionTitle: election ? election.Title : 'Unknown Election',
+                            votedDate: new Date(vote.TimeStamp),
+                            deviceType: vote.DeviceType || 'Desktop',
+                            electionStatus: election ? (election.IsActive ? 'Active' : 'Inactive') : 'Unknown'
+                        };
+                    }).sort((a, b) => b.votedDate - a.votedDate); // Most recent first
+                    
+                    // Build table HTML
+                    const tableRows = records.map(record => {
+                        const votedDate = record.votedDate;
+                        const dateStr = votedDate.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                        const timeStr = votedDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                        
+                        // Device badge
+                        let deviceBadge = '';
+                        if (record.deviceType === 'Mobile') {
+                            deviceBadge = '<span class="badge bg-info"><i class="bi bi-phone"></i> Mobile</span>';
+                        } else if (record.deviceType === 'Desktop') {
+                            deviceBadge = '<span class="badge bg-primary"><i class="bi bi-laptop"></i> Desktop</span>';
+                        } else {
+                            deviceBadge = '<span class="badge bg-secondary"><i class="bi bi-question-circle"></i> Unknown</span>';
+                        }
+                        
+                        // Status badge
+                        let statusBadge = '';
+                        if (record.electionStatus === 'Active') {
+                            statusBadge = '<span class="badge bg-success"><i class="bi bi-circle-fill"></i> Active</span>';
+                        } else if (record.electionStatus === 'Inactive') {
+                            statusBadge = '<span class="badge bg-secondary"><i class="bi bi-check-circle"></i> Inactive</span>';
+                        } else {
+                            statusBadge = '<span class="badge bg-secondary"><i class="bi bi-question-circle"></i> Unknown</span>';
+                        }
+                        
+                        return `
+                            <tr>
+                                <td><strong>${record.electionTitle}</strong></td>
+                                <td>
+                                    <i class="bi bi-calendar3"></i> ${dateStr}
+                                    <br>
+                                    <small class="text-muted">${timeStr}</small>
+                                </td>
+                                <td>${deviceBadge}</td>
+                                <td>${statusBadge}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                    
+                    container.innerHTML = `
+                        <div class="card border-0 shadow-soft">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="bi bi-list-check"></i> Elections You Voted In (${records.length} total)</h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Election Title</th>
+                                                <th>Voted Date</th>
+                                                <th>Device Used</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${tableRows}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 text-center">
+                            <a href="/Student/Dashboard" class="btn btn-primary">
+                                <i class="bi bi-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    `;
+                }
+            }
+        });
+    </script>
+}
+
 
 
 

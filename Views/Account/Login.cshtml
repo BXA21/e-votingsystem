@@ -133,11 +133,35 @@
             }
         }
 
-        // Add animation to login button
-        document.querySelector('form').addEventListener('submit', function() {
+        // Override form submission to use mock backend
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const loginIdentifier = document.querySelector('[name="LoginIdentifier"]').value;
+            const password = document.querySelector('[name="Password"]').value;
+            
+            if (!loginIdentifier || !password) {
+                MockBackend.showAlert('Please enter your credentials.', 'danger');
+                return;
+            }
+            
             const btn = this.querySelector('button[type="submit"]');
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Signing in...';
             btn.disabled = true;
+            
+            // Simulate network delay for realism
+            setTimeout(() => {
+                const result = MockBackend.authenticateStudent(loginIdentifier, password);
+                
+                if (result.success) {
+                    MockBackend.showAlert('Welcome back, ' + result.student.FullName + '!', 'success');
+                    setTimeout(() => window.location.href = '/Student/Dashboard', 1500);
+                } else {
+                    MockBackend.showAlert(result.message, 'danger');
+                    btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i> Sign In';
+                    btn.disabled = false;
+                }
+            }, 800);
         });
 
         // Auto-focus on first input

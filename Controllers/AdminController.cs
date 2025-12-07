@@ -17,6 +17,8 @@ namespace EVotingSystem.Controllers
         private readonly IFileUploadService _fileUploadService;
         private readonly IResultsService _resultsService;
         private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
+        private readonly bool _mockMode;
 
         public AdminController(
             IAuthService authService,
@@ -24,7 +26,8 @@ namespace EVotingSystem.Controllers
             ICandidateService candidateService,
             IFileUploadService fileUploadService,
             IResultsService resultsService,
-            ApplicationDbContext context)
+            ApplicationDbContext context,
+            IConfiguration configuration)
         {
             _authService = authService;
             _electionService = electionService;
@@ -32,11 +35,19 @@ namespace EVotingSystem.Controllers
             _fileUploadService = fileUploadService;
             _resultsService = resultsService;
             _context = context;
+            _configuration = configuration;
+            _mockMode = configuration.GetValue<bool>("MockMode", false);
         }
 
         // Middleware to check if admin is logged in
         private IActionResult? CheckAdminAuth()
         {
+            // Bypass authentication in mock mode - frontend handles auth via localStorage
+            if (_mockMode)
+            {
+                return null;
+            }
+            
             if (!_authService.IsAdminLoggedIn())
             {
                 return RedirectToAction(nameof(Login));
@@ -96,6 +107,24 @@ namespace EVotingSystem.Controllers
             var authCheck = CheckAdminAuth();
             if (authCheck != null) return authCheck;
 
+            // In mock mode, return empty data - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                var emptyDashboardData = new EVotingSystem.Models.ViewModels.AdminDashboardViewModel
+                {
+                    TotalElections = 0,
+                    ActiveElections = 0,
+                    TotalStudents = 0,
+                    TotalVotesOverall = 0,
+                    TotalVotesToday = 0,
+                    MobileVotes = 0,
+                    DesktopVotes = 0,
+                    RecentElections = new List<EVotingSystem.Models.ViewModels.RecentElectionSummary>()
+                };
+                ViewBag.AdminName = "Admin";
+                return View(emptyDashboardData);
+            }
+
             var dashboardData = await _electionService.GetDashboardDataAsync();
             ViewBag.AdminName = _authService.GetCurrentUserName();
             
@@ -109,6 +138,12 @@ namespace EVotingSystem.Controllers
         {
             var authCheck = CheckAdminAuth();
             if (authCheck != null) return authCheck;
+
+            // In mock mode, return empty list - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                return View(new List<EVotingSystem.Models.Entities.Election>());
+            }
 
             var elections = await _electionService.GetAllElectionsAsync();
             return View(elections);
@@ -162,6 +197,12 @@ namespace EVotingSystem.Controllers
         {
             var authCheck = CheckAdminAuth();
             if (authCheck != null) return authCheck;
+
+            // In mock mode, return empty model - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                return View(new ElectionViewModel { ElectionID = id });
+            }
 
             var election = await _electionService.GetElectionByIdAsync(id);
             if (election == null)
@@ -252,6 +293,14 @@ namespace EVotingSystem.Controllers
             var authCheck = CheckAdminAuth();
             if (authCheck != null) return authCheck;
 
+            // In mock mode, return empty list - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                ViewBag.Election = new { ElectionID = electionId, Title = "" };
+                ViewBag.ElectionId = electionId;
+                return View(new List<EVotingSystem.Models.Entities.Candidate>());
+            }
+
             var election = await _electionService.GetElectionByIdAsync(electionId);
             if (election == null)
             {
@@ -272,6 +321,17 @@ namespace EVotingSystem.Controllers
             var authCheck = CheckAdminAuth();
             if (authCheck != null) return authCheck;
 
+            // In mock mode, return empty model - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                var model = new CandidateViewModel
+                {
+                    ElectionID = electionId,
+                    ElectionTitle = "" // JS will populate this
+                };
+                return View(model);
+            }
+
             var election = await _electionService.GetElectionByIdAsync(electionId);
             if (election == null)
             {
@@ -279,13 +339,13 @@ namespace EVotingSystem.Controllers
                 return RedirectToAction(nameof(Elections));
             }
 
-            var model = new CandidateViewModel
+            var modelReal = new CandidateViewModel
             {
                 ElectionID = electionId,
                 ElectionTitle = election.Title
             };
 
-            return View(model);
+            return View(modelReal);
         }
 
         // POST: Admin/CreateCandidate
@@ -430,6 +490,22 @@ namespace EVotingSystem.Controllers
             var authCheck = CheckAdminAuth();
             if (authCheck != null) return authCheck;
 
+            // In mock mode, return empty model - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                var emptyResults = new ElectionResultViewModel
+                {
+                    ElectionID = electionId,
+                    ElectionTitle = "",
+                    TotalRegisteredStudents = 0,
+                    TotalVotesCast = 0,
+                    TurnoutPercentage = 0,
+                    CandidateResults = new List<CandidateResult>(),
+                    VotingTrend = new List<VotingTrendData>()
+                };
+                return View(emptyResults);
+            }
+
             try
             {
                 var results = await _resultsService.GetElectionResultsAsync(electionId);
@@ -546,6 +622,20 @@ namespace EVotingSystem.Controllers
         {
             var authCheck = CheckAdminAuth();
             if (authCheck != null) return authCheck;
+
+            // In mock mode, return empty list - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                var emptyViewModel = new StudentManagementViewModel
+                {
+                    Students = new List<StudentListItem>(),
+                    SearchTerm = searchTerm,
+                    DepartmentFilter = departmentFilter,
+                    IsActiveFilter = isActiveFilter
+                };
+                ViewBag.Departments = new List<string>();
+                return View(emptyViewModel);
+            }
 
             var query = _context.Students.AsQueryable();
 
@@ -701,6 +791,22 @@ namespace EVotingSystem.Controllers
         {
             var authCheck = CheckAdminAuth();
             if (authCheck != null) return authCheck;
+
+            // In mock mode, return empty model - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                var emptyViewModel = new AuditLogViewModel
+                {
+                    AuditLogs = new List<AuditLogItem>(),
+                    StartDate = startDate,
+                    EndDate = endDate,
+                    ActionFilter = actionFilter,
+                    EntityTypeFilter = entityTypeFilter,
+                    CurrentPage = page,
+                    TotalPages = 1
+                };
+                return View(emptyViewModel);
+            }
 
             var auditLogService = HttpContext.RequestServices.GetRequiredService<IAuditLogService>();
             var viewModel = await auditLogService.GetAuditLogsAsync(startDate, endDate, actionFilter, entityTypeFilter, page, 50);

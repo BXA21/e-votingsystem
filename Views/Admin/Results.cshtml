@@ -230,93 +230,96 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     
     <script>
-        // Candidate Results Bar Chart
-        var resultsCtx = document.getElementById('resultsChart').getContext('2d');
-        var resultsChart = new Chart(resultsCtx, {
-            type: 'bar',
-            data: {
-                labels: @Html.Raw(Json.Serialize(Model.CandidateResults.Select(c => c.CandidateName))),
-                datasets: [{
-                    label: 'Votes Received',
-                    data: @Html.Raw(Json.Serialize(Model.CandidateResults.Select(c => c.VotesReceived))),
-                    backgroundColor: [
-                        'rgba(75, 192, 192, 0.8)',
-                        'rgba(54, 162, 235, 0.8)',
-                        'rgba(255, 206, 86, 0.8)',
-                        'rgba(255, 99, 132, 0.8)',
-                        'rgba(153, 102, 255, 0.8)'
-                    ],
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    title: {
-                        display: true,
-                        text: 'Votes per Candidate',
-                        font: {
-                            size: 16
+        // Mock backend data loading
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.MockBackend) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const electionId = urlParams.get('electionId');
+                
+                if (electionId) {
+                    const results = MockBackend.getElectionResults(electionId);
+                    
+                    if (results) {
+                        // Update page title
+                        const titleEl = document.querySelector('.page-header p strong');
+                        if (titleEl) titleEl.textContent = results.Election.Title;
+                        
+                        // Update stats cards
+                        const statsH3 = document.querySelectorAll('.stats-card h3');
+                        if (statsH3.length >= 4) {
+                            statsH3[0].textContent = results.TotalEligibleVoters;
+                            statsH3[1].textContent = results.TotalVotes;
+                            statsH3[2].textContent = results.Turnout + '%';
+                            statsH3[3].textContent = results.Candidates.length;
                         }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 1
+                        
+                        // Update table
+                        const tbody = document.querySelector('.modern-table tbody');
+                        if (tbody) {
+                            tbody.innerHTML = results.Candidates.map((c, i) => `
+                                <tr>
+                                    <td>
+                                        ${i === 0 ? '<span class="badge" style="background: linear-gradient(135deg, #ffc107, #e0a800); color: white; padding: 0.5rem 0.75rem;"><i class="bi bi-trophy-fill"></i> #' + (i+1) + '</span>' :
+                                          i === 1 ? '<span class="badge" style="background: linear-gradient(135deg, #6c757d, #5a6268); color: white; padding: 0.5rem 0.75rem;">#' + (i+1) + '</span>' :
+                                          i === 2 ? '<span class="badge" style="background: linear-gradient(135deg, #cd7f32, #b87333); color: white; padding: 0.5rem 0.75rem;">#' + (i+1) + '</span>' :
+                                          '<span class="badge bg-secondary" style="padding: 0.5rem 0.75rem;">#' + (i+1) + '</span>'}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-secondary me-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                                <i class="bi bi-person-fill text-white"></i>
+                                            </div>
+                                            <strong style="color: #212529 !important;">${c.FullName}</strong>
+                                        </div>
+                                    </td>
+                                    <td style="color: #212529 !important;">${c.Position}</td>
+                                    <td><span class="badge bg-primary" style="padding: 0.5rem 0.75rem; font-size: 0.9rem;">${c.VoteCount} votes</span></td>
+                                    <td><strong style="color: #212529 !important; font-size: 1.1rem;">${c.Percentage}%</strong></td>
+                                    <td style="min-width: 200px;">
+                                        <div class="progress" style="height: 30px; background: #f0f0f0; border-radius: 0.5rem;">
+                                            <div class="progress-bar ${i === 0 ? 'bg-success' : 'bg-primary'}" role="progressbar" style="width: ${c.Percentage}%; font-weight: 600; font-size: 0.9rem;">
+                                                ${c.Percentage}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('');
                         }
+                        
+                        // Draw chart
+                        setTimeout(() => {
+                            const resultsCtx = document.getElementById('resultsChart');
+                            if (resultsCtx && window.Chart) {
+                                new Chart(resultsCtx.getContext('2d'), {
+                                    type: 'bar',
+                                    data: {
+                                        labels: results.Candidates.map(c => c.FullName),
+                                        datasets: [{
+                                            label: 'Votes Received',
+                                            data: results.Candidates.map(c => c.VoteCount),
+                                            backgroundColor: [
+                                                'rgba(75, 192, 192, 0.8)',
+                                                'rgba(54, 162, 235, 0.8)',
+                                                'rgba(255, 206, 86, 0.8)',
+                                                'rgba(255, 99, 132, 0.8)',
+                                                'rgba(153, 102, 255, 0.8)'
+                                            ],
+                                            borderWidth: 2
+                                        }]
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: true,
+                                        plugins: { legend: { display: false }, title: { display: true, text: 'Votes per Candidate', font: { size: 16 } } },
+                                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                                    }
+                                });
+                            }
+                        }, 300);
                     }
                 }
             }
         });
-
-        // Voting Trend Line Chart
-        @if (Model.VotingTrend.Any())
-        {
-            <text>
-            var trendCtx = document.getElementById('trendChart').getContext('2d');
-            var trendChart = new Chart(trendCtx, {
-                type: 'line',
-                data: {
-                    labels: @Html.Raw(Json.Serialize(Model.VotingTrend.Select(v => v.Hour + ":00"))),
-                    datasets: [{
-                        label: 'Votes Cast',
-                        data: @Html.Raw(Json.Serialize(Model.VotingTrend.Select(v => v.VoteCount))),
-                        borderColor: 'rgb(75, 192, 192)',
-                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                        tension: 0.3,
-                        fill: true
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: 'Voting Activity Throughout the Day',
-                            font: {
-                                size: 16
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                stepSize: 1
-                            }
-                        }
-                    }
-                }
-            });
-            </text>
-        }
     </script>
 }
 

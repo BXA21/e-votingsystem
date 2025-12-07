@@ -365,6 +365,212 @@
     </div>
 </div>
 
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                if (window.MockBackend) {
+                    const session = MockBackend.getSession();
+                    if (!session || session.type !== 'Student') {
+                        return;
+                    }
+                    
+                    const elections = MockBackend.getStudentDashboardData();
+                    const studentName = session.StudentName;
+                    
+                    // Update student name in all relevant places
+                    const nameElements = document.querySelectorAll('.dashboard-subtitle strong, .info-card-header h4');
+                    nameElements.forEach(el => {
+                        if (el.textContent.includes('Student') || el.textContent.includes('Hello')) {
+                            el.textContent = studentName;
+                        }
+                    });
+                    
+                    // Find and update all @studentName references
+                    const welcomeH4 = document.querySelector('.info-card-header h4');
+                    if (welcomeH4 && welcomeH4.textContent.includes('Hello')) {
+                        welcomeH4.textContent = 'Hello, ' + studentName + '!';
+                    }
+                    
+                    const subtitleStrong = document.querySelector('.dashboard-subtitle strong');
+                    if (subtitleStrong) {
+                        subtitleStrong.textContent = studentName;
+                    }
+                    
+                    // Update stats
+                    const statsNumbers = document.querySelectorAll('.stats-number');
+                    if (statsNumbers.length >= 3) {
+                        statsNumbers[0].textContent = elections.length;
+                        statsNumbers[1].textContent = elections.filter(e => e.HasVoted).length;
+                        statsNumbers[2].textContent = elections.filter(e => !e.HasVoted && e.IsActive).length;
+                    }
+                    
+                    // Update participation rate
+                    const participationRate = elections.length > 0 ? 
+                        Math.round((elections.filter(e => e.HasVoted).length / elections.length) * 100 * 10) / 10 : 0;
+                    const participationEl = document.querySelector('.info-stat-item p');
+                    if (participationEl && participationEl.textContent.includes('%')) {
+                        participationEl.textContent = participationRate + '%';
+                    }
+                    
+                    // Update elections count badge
+                    const badgeEl = document.querySelector('.card-body .badge.bg-primary');
+                    if (badgeEl) {
+                        badgeEl.textContent = elections.length + ' Available';
+                    }
+                    
+                    // Find the elections grid container
+                    const cardBody = document.querySelector('.card.border-0.shadow-lg .card-body');
+                    if (cardBody) {
+                        // Get reference to the existing grid or empty state
+                        const existingGrid = cardBody.querySelector('.row.g-4');
+                        const existingEmptyState = cardBody.querySelector('.text-center.py-5');
+                        
+                        if (elections.length > 0) {
+                            // Create new grid content
+                            const gridHTML = `
+                                <div class="row g-4" id="elections-grid">
+                                    ${elections.sort((a, b) => (!a.HasVoted && a.IsActive ? -1 : 1) - (!b.HasVoted && b.IsActive ? -1 : 1)).map(election => {
+                                        const start = new Date(election.StartDateTime);
+                                        const end = new Date(election.EndDateTime);
+                                        const now = new Date();
+                                        const isActive = election.IsActive;
+                                        const hasVoted = election.HasVoted;
+                                        const timeRemaining = end - now;
+                                        const totalDuration = end - start;
+                                        const elapsed = now - start;
+                                        const progressPercent = isActive ? Math.max(0, Math.min(100, (elapsed / totalDuration) * 100)) : 0;
+                                        
+                                        const formatTimeRemaining = (ms) => {
+                                            if (ms <= 0) return 'Ended';
+                                            const days = Math.floor(ms / (24 * 60 * 60 * 1000));
+                                            const hours = Math.floor((ms % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+                                            const minutes = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
+                                            if (days > 0) return days + ' day(s) ' + hours + ' hr(s)';
+                                            if (hours > 0) return hours + ' hr(s) ' + minutes + ' min(s)';
+                                            return minutes + ' min(s) left!';
+                                        };
+                                        
+                                        return `
+                                            <div class="col-lg-6 col-xl-4">
+                                                <div class="card border-0 h-100 position-relative" 
+                                                     style="border-radius: 1.25rem; transition: all 0.3s ease; ${hasVoted ? 'opacity: 0.9;' : ''}"
+                                                     onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 40px rgba(0,0,0,0.15)'"
+                                                     onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)'">
+                                                    
+                                                    <div class="position-absolute top-0 end-0 m-3" style="z-index: 10;">
+                                                        ${hasVoted ? 
+                                                            '<span class="badge bg-success px-3 py-2" style="border-radius: 2rem; font-size: 0.9rem;"><i class="bi bi-check-circle-fill"></i> Voted</span>' :
+                                                            isActive ?
+                                                            '<span class="badge px-3 py-2" style="background: linear-gradient(135deg, #10B981, #059669); border-radius: 2rem; font-size: 0.9rem;"><i class="bi bi-circle-fill"></i> Active Now</span>' :
+                                                            '<span class="badge bg-secondary px-3 py-2" style="border-radius: 2rem; font-size: 0.9rem;"><i class="bi bi-clock"></i> Inactive</span>'
+                                                        }
+                                                    </div>
+
+                                                    <div class="card-header border-0" style="background: linear-gradient(135deg, ${hasVoted ? '#28a745' : isActive ? '#0d6efd' : '#6c757d'} 0%, ${hasVoted ? '#218838' : isActive ? '#0b5ed7' : '#5a6268'} 100%); border-radius: 1.25rem 1.25rem 0 0; padding: 1.5rem;">
+                                                        <h5 class="fw-bold text-white mb-2" style="padding-right: 90px;">
+                                                            <i class="bi bi-trophy-fill"></i> ${election.Title}
+                                                        </h5>
+                                                        <p class="text-white mb-0" style="opacity: 0.9; font-size: 0.95rem;">
+                                                            ${election.Description ? (election.Description.length > 80 ? election.Description.substring(0, 80) + '...' : election.Description) : ''}
+                                                        </p>
+                                                    </div>
+
+                                                    <div class="card-body p-4">
+                                                        <div class="row g-3 mb-4">
+                                                            <div class="col-6">
+                                                                <div class="bg-light rounded-3 p-3">
+                                                                    <div class="d-flex align-items-center mb-2">
+                                                                        <i class="bi bi-calendar-check text-success me-2"></i>
+                                                                        <small class="text-muted fw-bold">START DATE</small>
+                                                                    </div>
+                                                                    <div class="fw-bold text-dark">${start.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}</div>
+                                                                    <small class="text-muted">${start.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</small>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-6">
+                                                                <div class="bg-light rounded-3 p-3">
+                                                                    <div class="d-flex align-items-center mb-2">
+                                                                        <i class="bi bi-calendar-x text-danger me-2"></i>
+                                                                        <small class="text-muted fw-bold">END DATE</small>
+                                                                    </div>
+                                                                    <div class="fw-bold text-dark">${end.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}</div>
+                                                                    <small class="text-muted">${end.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        ${isActive && !hasVoted ? `
+                                                            <div class="mb-4">
+                                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                    <small class="text-muted fw-bold"><i class="bi bi-hourglass-split"></i> TIME REMAINING</small>
+                                                                    <span class="badge bg-warning text-dark px-3 py-2" style="border-radius: 2rem;">
+                                                                        <i class="bi bi-alarm"></i> ${formatTimeRemaining(timeRemaining)}
+                                                                    </span>
+                                                                </div>
+                                                                <div class="progress" style="height: 10px; border-radius: 1rem; background: #e9ecef;">
+                                                                    <div class="progress-bar" role="progressbar" 
+                                                                         style="width: ${progressPercent}%; background: linear-gradient(90deg, #ffc107, #ff9800); border-radius: 1rem;">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        ` : ''}
+
+                                                        ${hasVoted ?
+                                                            '<button class="btn btn-outline-success w-100 btn-lg" disabled style="border-radius: 0.75rem; border-width: 2px;"><i class="bi bi-check-circle-fill"></i> You Have Already Voted</button>' :
+                                                            isActive ?
+                                                            '<a href="/Student/Vote/' + election.ElectionID + '" class="btn btn-primary w-100 btn-lg" style="border-radius: 0.75rem; background: linear-gradient(135deg, #0d6efd, #0b5ed7);"><i class="bi bi-hand-index-thumb"></i> Vote Now</a>' :
+                                                            '<button class="btn btn-outline-secondary w-100 btn-lg" disabled style="border-radius: 0.75rem; border-width: 2px;"><i class="bi bi-lock-fill"></i> Election Not Active</button>'
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            `;
+                            
+                            // Remove empty state if present and replace with grid
+                            if (existingEmptyState) {
+                                existingEmptyState.remove();
+                            }
+                            if (existingGrid) {
+                                existingGrid.outerHTML = gridHTML;
+                            } else {
+                                // Create new element after header
+                                const header = cardBody.querySelector('.d-flex.justify-content-between');
+                                if (header) {
+                                    header.insertAdjacentHTML('afterend', gridHTML);
+                                }
+                            }
+                        } else {
+                            // Show empty state
+                            if (existingGrid) {
+                                existingGrid.innerHTML = `
+                                    <div class="col-12 text-center py-5">
+                                        <div class="mb-4" style="opacity: 0.3;">
+                                            <i class="bi bi-inbox" style="font-size: 6rem; color: var(--primary-color);"></i>
+                                        </div>
+                                        <h4 class="fw-bold mb-3">No Active Elections</h4>
+                                        <p class="text-muted mb-4">
+                                            There are currently no elections available. Check back later for new voting opportunities!
+                                        </p>
+                                        <a href="/" class="btn btn-outline-primary">
+                                            <i class="bi bi-house-door"></i> Back to Home
+                                        </a>
+                                    </div>
+                                `;
+                            }
+                        }
+                    }
+                    
+                    console.log('📊 Student Dashboard updated with ' + elections.length + ' elections');
+                }
+            }, 300);
+        });
+    </script>
+}
+
 <!-- World-Class Custom Styling -->
 <style>
     /* Animations */

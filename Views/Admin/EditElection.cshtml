@@ -63,20 +63,67 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        // Format datetime-local input values
+        // Get election ID from URL
+        const pathParts = window.location.pathname.split('/');
+        const electionId = pathParts[pathParts.length - 1];
+        
+        // Load election data
         window.addEventListener('DOMContentLoaded', (event) => {
-            var startInput = document.querySelector('input[name="StartDateTime"]');
-            var endInput = document.querySelector('input[name="EndDateTime"]');
+            if (electionId && !isNaN(electionId) && window.MockBackend) {
+                const elections = MockBackend.getElections();
+                const election = elections.find(e => e.ElectionID === parseInt(electionId));
+                
+                if (election) {
+                    document.querySelector('[name="ElectionID"]').value = election.ElectionID;
+                    document.querySelector('[name="Title"]').value = election.Title;
+                    document.querySelector('[name="Description"]').value = election.Description || '';
+                    document.querySelector('[name="StartDateTime"]').value = election.StartDateTime.slice(0, 16);
+                    document.querySelector('[name="EndDateTime"]').value = election.EndDateTime.slice(0, 16);
+                    document.querySelector('[name="IsActive"]').checked = election.IsActive;
+                }
+            }
+        });
+
+        // Mock backend form submission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
             
-            if (startInput.value && !startInput.value.includes('T')) {
-                var startDate = new Date(startInput.value);
-                startInput.value = startDate.toISOString().slice(0, 16);
+            const data = {
+                ElectionID: document.querySelector('[name="ElectionID"]').value,
+                Title: document.querySelector('[name="Title"]').value,
+                Description: document.querySelector('[name="Description"]').value,
+                StartDateTime: document.querySelector('[name="StartDateTime"]').value,
+                EndDateTime: document.querySelector('[name="EndDateTime"]').value,
+                IsActive: document.querySelector('[name="IsActive"]').checked
+            };
+            
+            // Validation
+            if (!data.Title || !data.StartDateTime || !data.EndDateTime) {
+                MockBackend.showAlert('Please fill in all required fields.', 'danger');
+                return;
             }
             
-            if (endInput.value && !endInput.value.includes('T')) {
-                var endDate = new Date(endInput.value);
-                endInput.value = endDate.toISOString().slice(0, 16);
+            if (new Date(data.EndDateTime) <= new Date(data.StartDateTime)) {
+                MockBackend.showAlert('End date must be after start date.', 'danger');
+                return;
             }
+            
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Updating...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                const result = MockBackend.updateElection(data.ElectionID, data);
+                
+                if (result.success) {
+                    MockBackend.showAlert(result.message, 'success');
+                    setTimeout(() => window.location.href = '/Admin/Elections', 1500);
+                } else {
+                    MockBackend.showAlert(result.message, 'danger');
+                    btn.innerHTML = '<i class="bi bi-save"></i> Update Election';
+                    btn.disabled = false;
+                }
+            }, 800);
         });
     </script>
 }

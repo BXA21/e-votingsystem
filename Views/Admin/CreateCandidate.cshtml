@@ -64,6 +64,81 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.MockBackend) {
+                // Get election ID from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const electionId = urlParams.get('electionId');
+                
+                if (electionId) {
+                    // Set the hidden election ID field
+                    const electionIdField = document.querySelector('[name="ElectionID"]');
+                    if (electionIdField) electionIdField.value = electionId;
+                    
+                    // Load election title
+                    const elections = MockBackend.getElections();
+                    const election = elections.find(e => e.ElectionID === parseInt(electionId));
+                    
+                    if (election) {
+                        const titleElement = document.querySelector('.card-header small');
+                        if (titleElement) titleElement.textContent = 'For election: ' + election.Title;
+                        
+                        // Update cancel link
+                        const cancelLink = document.querySelector('a[href*="Candidates"]');
+                        if (cancelLink) cancelLink.href = '/Admin/Candidates?electionId=' + electionId;
+                    }
+                }
+                
+                // Handle form submission
+                const form = document.querySelector('form[action*="CreateCandidate"]');
+                if (form) {
+                    form.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        
+                        const fullName = document.querySelector('[name="FullName"]').value;
+                        const position = document.querySelector('[name="Position"]').value;
+                        const description = document.querySelector('[name="Description"]').value;
+                        const displayOrder = document.querySelector('[name="DisplayOrder"]').value || 0;
+                        const electionID = document.querySelector('[name="ElectionID"]').value;
+                        
+                        // Validation
+                        if (!fullName) {
+                            MockBackend.showAlert('Please enter the candidate\'s full name.', 'danger');
+                            return;
+                        }
+                        if (!position) {
+                            MockBackend.showAlert('Please enter the candidate\'s position.', 'danger');
+                            return;
+                        }
+                        
+                        const btn = form.querySelector('button[type="submit"]');
+                        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Adding...';
+                        btn.disabled = true;
+                        
+                        setTimeout(() => {
+                            const result = MockBackend.createCandidate({
+                                ElectionID: electionID,
+                                FullName: fullName,
+                                Position: position,
+                                Description: description,
+                                DisplayOrder: displayOrder
+                            });
+                            
+                            if (result.success) {
+                                MockBackend.showAlert(result.message, 'success');
+                                setTimeout(() => window.location.href = '/Admin/Candidates?electionId=' + electionID, 1000);
+                            } else {
+                                MockBackend.showAlert(result.message, 'danger');
+                                btn.innerHTML = '<i class="bi bi-save"></i> Add Candidate';
+                                btn.disabled = false;
+                            }
+                        }, 800);
+                    });
+                }
+            }
+        });
+    </script>
 }
 
 

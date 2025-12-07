@@ -13,16 +13,26 @@ namespace EVotingSystem.Controllers
     {
         private readonly IAuthService _authService;
         private readonly IVotingService _votingService;
+        private readonly IConfiguration _configuration;
+        private readonly bool _mockMode;
 
-        public StudentController(IAuthService authService, IVotingService votingService)
+        public StudentController(IAuthService authService, IVotingService votingService, IConfiguration configuration)
         {
             _authService = authService;
             _votingService = votingService;
+            _configuration = configuration;
+            _mockMode = configuration.GetValue<bool>("MockMode", false);
         }
 
         // Middleware to check if student is logged in
         private IActionResult? CheckStudentAuth()
         {
+            // Bypass authentication in mock mode - frontend handles auth via localStorage
+            if (_mockMode)
+            {
+                return null;
+            }
+            
             if (!_authService.IsStudentLoggedIn())
             {
                 return RedirectToAction("Login", "Account");
@@ -35,6 +45,12 @@ namespace EVotingSystem.Controllers
         {
             var authCheck = CheckStudentAuth();
             if (authCheck != null) return authCheck;
+
+            // In mock mode, return empty list - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                return View(new List<ElectionViewModel>());
+            }
 
             var studentId = _authService.GetCurrentStudentId()!.Value;
             var allElections = await _votingService.GetActiveElectionsForStudentAsync(studentId);
@@ -67,6 +83,28 @@ namespace EVotingSystem.Controllers
         {
             var authCheck = CheckStudentAuth();
             if (authCheck != null) return authCheck;
+
+            // In mock mode, return empty view model - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                var mockElection = new EVotingSystem.Models.Entities.Election
+                {
+                    ElectionID = id,
+                    Title = "Loading...",
+                    Description = "Loading election details...",
+                    StartDateTime = DateTime.Now,
+                    EndDateTime = DateTime.Now.AddDays(7),
+                    IsActive = true
+                };
+                var mockViewModel = new VoteViewModel
+                {
+                    Election = mockElection,
+                    Candidates = new List<EVotingSystem.Models.Entities.Candidate>(),
+                    HasAlreadyVoted = false,
+                    IsElectionOpen = true
+                };
+                return View(mockViewModel);
+            }
 
             var studentId = _authService.GetCurrentStudentId()!.Value;
 
@@ -171,6 +209,22 @@ namespace EVotingSystem.Controllers
             var authCheck = CheckStudentAuth();
             if (authCheck != null) return authCheck;
 
+            // In mock mode, return empty model - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                var mockViewModel = new StudentProfileViewModel
+                {
+                    StudentNumber = "",
+                    FullName = "",
+                    Email = "",
+                    Department = "",
+                    LastLoginDate = DateTime.Now,
+                    CreatedDate = DateTime.Now,
+                    TotalVotesCast = 0
+                };
+                return View(mockViewModel);
+            }
+
             var studentId = _authService.GetCurrentStudentId()!.Value;
             var student = await _votingService.GetStudentByIdAsync(studentId);
 
@@ -201,6 +255,16 @@ namespace EVotingSystem.Controllers
         {
             var authCheck = CheckStudentAuth();
             if (authCheck != null) return authCheck;
+
+            // In mock mode, return empty model - JavaScript will populate from localStorage
+            if (_mockMode)
+            {
+                var mockViewModel = new ParticipationHistoryViewModel
+                {
+                    ParticipationRecords = new List<ParticipationRecord>()
+                };
+                return View(mockViewModel);
+            }
 
             var studentId = _authService.GetCurrentStudentId()!.Value;
             var participationRecords = await _votingService.GetParticipationHistoryAsync(studentId);

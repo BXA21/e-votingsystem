@@ -83,6 +83,43 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+    
+    <!-- Mock Backend System (Frontend-Only Mode) -->
+    <script src="/js/mockBackend.js"></script>
+    <script src="/js/pageRenderer.js"></script>
+    
+    <script>
+        // Override form submission to use mock backend
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.querySelector('[name="Username"]').value;
+            const password = document.querySelector('[name="Password"]').value;
+            
+            if (!username || !password) {
+                MockBackend.showAlert('Please enter both username and password.', 'danger');
+                return;
+            }
+            
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Logging in...';
+            btn.disabled = true;
+            
+            // Simulate network delay for realism
+            setTimeout(() => {
+                const result = MockBackend.authenticateAdmin(username, password);
+                
+                if (result.success) {
+                    MockBackend.showAlert('Welcome, ' + result.admin.FullName + '!', 'success');
+                    setTimeout(() => window.location.href = '/Admin/Dashboard', 1500);
+                } else {
+                    MockBackend.showAlert(result.message, 'danger');
+                    btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Login';
+                    btn.disabled = false;
+                }
+            }, 800);
+        });
+    </script>
 </body>
 </html>
 

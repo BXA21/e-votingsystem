@@ -903,6 +903,47 @@
             updateCharCount('Description', 1000);
             validateDates();
         });
+
+        // Mock backend form submission
+        document.getElementById('electionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const data = {
+                Title: document.querySelector('[name="Title"]').value,
+                Description: document.querySelector('[name="Description"]').value,
+                StartDateTime: document.querySelector('[name="StartDateTime"]').value,
+                EndDateTime: document.querySelector('[name="EndDateTime"]').value,
+                IsActive: document.getElementById('isActiveSwitch').checked
+            };
+            
+            // Validation
+            if (!data.Title || !data.StartDateTime || !data.EndDateTime) {
+                MockBackend.showAlert('Please fill in all required fields.', 'danger');
+                return;
+            }
+            
+            if (new Date(data.EndDateTime) <= new Date(data.StartDateTime)) {
+                MockBackend.showAlert('End date must be after start date.', 'danger');
+                return;
+            }
+            
+            const btn = document.getElementById('submitBtn');
+            btn.querySelector('.btn-content').innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span><span>Creating...</span>';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                const result = MockBackend.createElection(data);
+                
+                if (result.success) {
+                    MockBackend.showAlert(result.message, 'success');
+                    setTimeout(() => window.location.href = '/Admin/Elections', 1500);
+                } else {
+                    MockBackend.showAlert(result.message, 'danger');
+                    btn.querySelector('.btn-content').innerHTML = '<i class="bi bi-check-circle-fill"></i><span>Create Election</span>';
+                    btn.disabled = false;
+                }
+            }, 800);
+        });
     </script>
 }
 
